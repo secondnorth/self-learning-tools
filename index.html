@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>词境 · 读文记词</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, focused study app; IDEA a reading card that turns words into a deck; PICTURE the article card itself;
+   COLOUR sky gradient ground, white paper cards, highlighter yellow for target words, ink blue accent;
+   TYPE Newsreader for reading, system sans for UI; LAYOUT single phone column, bottom tab bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#eaf2fd,#0e1520);--bg2:light-dark(#f7faff,#121b28);--card:light-dark(#fffdf8,#18222f);
+--ink:light-dark(#1b2230,#e8edf5);--mut:light-dark(#6b7484,#93a0b3);--line:light-dark(#e3e8f0,#263243);
+--acc:light-dark(#1f5fd6,#78a6ff);--hl:light-dark(#fde9a6,#5a4a14);--hl2:light-dark(#fff4cc,#3a3214);
+--red:light-dark(#e0574f,#ff8a82);--amb:light-dark(#d98b1c,#f0b45a);--grn:light-dark(#2f9a62,#5fd093)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--bg) 0,var(--bg2) 340px) fixed;color:var(--ink);
+font:16px/1.55 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding:0 16px 96px;position:relative}
+.waves{position:absolute;inset:0 0 auto;height:220px;opacity:.5;pointer-events:none}
+header{position:relative;text-align:center;padding:26px 0 14px}
+header h1{margin:0;font:600 30px/1.1 Newsreader,Georgia,serif;letter-spacing:.2px}
+header p{margin:6px 0 0;color:var(--mut);font-size:14px;letter-spacing:3px}
+.steps{display:flex;gap:6px;justify-content:center;margin-top:10px}.steps i{width:22px;height:3px;border-radius:2px;background:var(--line)}.steps i.on{background:var(--acc)}
+h2{font-size:22px;margin:18px 0 2px}.sub{color:var(--mut);font-size:14px;margin:0 0 14px}
+.sub b{color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line),0 8px 24px rgb(30 60 120/.08);margin-bottom:14px}
+.art{display:block;width:100%;text-align:left;border:0}
+.art h3{margin:0 0 4px;font:600 20px/1.25 Newsreader,Georgia,serif}
+.meta{color:var(--mut);font-size:13px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--hl2);font-size:12px;color:var(--ink)}
+.tag.done{background:color-mix(in srgb,var(--grn) 18%,transparent)}
+.prev{margin:10px 0 0;font:16px/1.6 Newsreader,Georgia,serif;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.reader{font:18px/1.75 Newsreader,Georgia,serif}
+.reader h3{font:600 26px/1.2 Newsreader,Georgia,serif;margin:0 0 6px}
+.reader p{margin:0 0 1em}
+.w{border-radius:3px}
+.t{font-weight:600;background:linear-gradient(transparent 55%,var(--hl) 55%);padding:0 1px;cursor:pointer}
+.t.unk{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--red) 35%,transparent) 55%)}
+.t.ok{background:none;text-decoration:underline dotted var(--grn) 2px;text-underline-offset:4px}
+.w.x{background:var(--hl2)}
+.btn{min-height:44px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.pri{background:var(--acc);color:#fff;border-color:transparent;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+.back{border:0;background:none;color:var(--acc);padding:8px 0;min-height:44px}
+nav{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;min-height:58px;font-size:13px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+nav button b{font:600 17px/1 Newsreader,Georgia,serif}
+nav button.on{color:var(--acc)}
+.badge{position:absolute;top:6px;left:calc(50% + 10px);background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:0 5px;line-height:16px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:14px;padding:10px;display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut)}
+.stat b{display:block;color:var(--ink);font-size:17px}
+.ring{width:34px;height:34px;flex:none}
+.sheet{position:fixed;inset:0;background:rgb(10 20 40/.28);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.pop{background:var(--card);width:min(520px,100%);border-radius:22px 22px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pop,.flip{animation:none}}
+.hw{font:600 28px/1.1 Newsreader,Georgia,serif;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ipa{font:15px Newsreader,Georgia,serif;color:var(--mut)}
+.spk{border:0;background:none;color:var(--acc);font-size:18px;min-height:36px;padding:0 4px}
+.zh{font-size:17px;margin:8px 0 2px;font-weight:600}.en{color:var(--mut);font-size:14px;margin:0 0 12px}
+.ctx{font:16px/1.6 Newsreader,Georgia,serif;border-left:3px solid var(--line);padding-left:10px;margin:10px 0;color:var(--ink)}
+.ctx b{background:var(--hl);font-weight:600}
+.flip{min-height:340px;display:flex;flex-direction:column;justify-content:center;animation:up .25s ease-out}
+.big{font:600 40px/1.1 Newsreader,Georgia,serif;text-align:center;margin:6px 0}
+.hint{text-align:center;color:var(--mut);font-size:13px}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.grade button{border:0;border-radius:14px;min-height:56px;font-weight:600;line-height:1.2}
+.grade small{display:block;font-weight:400;font-size:11px;opacity:.75}
+.g1{background:color-mix(in srgb,var(--red) 16%,var(--card));color:var(--red)}
+.g2{background:color-mix(in srgb,var(--amb) 18%,var(--card));color:var(--amb)}
+.g3{background:color-mix(in srgb,var(--grn) 16%,var(--card));color:var(--grn)}
+.li{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li .k{font:600 18px Newsreader,Georgia,serif}.li .m{color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:3px;flex:none}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--grn)}
+.x{border:0;background:none;color:var(--mut);min-width:44px;min-height:44px}
+.src{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}
+.src:first-of-type{border-top:0}
+.src .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.src button{min-height:40px;padding:6px 12px;font-size:14px}
+.sel{border:2px solid var(--acc)}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.load{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:14px}
+.spin{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:r 1s linear infinite;flex:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.note{font-size:13px;color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg2);padding:8px 14px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+<svg class="waves" viewBox="0 0 400 220" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".12">
+<path id="wv" d="M0 120 C80 80 140 160 220 110 S340 70 400 100"/><use href="#wv" y="12"/><use href="#wv" y="24"/><use href="#wv" y="36"/><use href="#wv" y="48"/><use href="#wv" y="-12"/><use href="#wv" y="-24"/></g></svg>
+<header><h1>词境</h1><p>阅读 · 查词 · 收藏 · 记忆</p><div class="steps" id="steps"></div></header>
+<main id="main"><div class="empty">正在载入词表…</div></main>
+</div>
+<nav><div id="nav"></div></nav>
+<div class="sheet" id="sheet"><div class="pop" id="pop"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const SEED=[
+{id:"s1",src:"AWL Sublist 1",title:"Why Your Coffee Costs More",p:[
+"Coffee is one of the world's most traded farm products, and its price tells an [[economic|economic]] story. Recent [[data|data]] show that the price of coffee beans rose by almost forty [[percent|percent]] over a two-year [[period|period]].",
+"Experts point to several [[factors|factors]]. The first and most [[significant|significant]] one is weather. Brazil and Vietnam, the two [[major|major]] growers, both suffered dry seasons, and in some [[areas|area]] whole harvests were lost. A careful [[analysis|analysis]] by one bank [[estimates|estimate]] that world supply fell by about eight million bags.",
+"The second factor is the cost of [[labour|labour]]. Picking coffee is hard work, and many farms cannot find enough workers. Their [[income|income]] is small, so young people leave for the cities.",
+"Who [[benefits|benefit]] from higher prices? Not always the farmer. Many [[individual|individual]] growers sign a [[contract|contract]] months before the harvest, so they sell at the old, lower price. The real winners are often the large companies that control [[distribution|distribution]] and [[export|export]] the beans.",
+"So the next time you pay more for your morning cup, remember that the money passes through many hands. The [[financial|financial]] chain is long, and the farmer, the original [[source|source]] of every bean, often receives the smallest share."],
+g:{economic:["ˌiːkəˈnɒmɪk","经济的","relating to trade, industry and money"],data:["ˈdeɪtə","数据","facts and numbers collected for study"],percent:["pəˈsent","百分之……","one part in every hundred"],period:["ˈpɪəriəd","一段时期","a length of time"],factors:["ˈfæktəz","因素","things that influence a result"],significant:["sɪɡˈnɪfɪkənt","重大的；显著的","large or important enough to notice"],major:["ˈmeɪdʒə","主要的","very large or important"],area:["ˈeəriə","地区；领域","a part of a place or a subject"],analysis:["əˈnæləsɪs","分析","careful study of the parts of something"],estimate:["ˈestɪmeɪt","估计","to guess a number or size roughly"],labour:["ˈleɪbə","劳动；劳动力","work, or the people who do it"],income:["ˈɪnkʌm","收入","money received from work or investment"],benefit:["ˈbenɪfɪt","受益；好处","to get an advantage from something"],individual:["ˌɪndɪˈvɪdʒuəl","个人的；单独的","single and separate; one person"],contract:["ˈkɒntrækt","合同","a written legal agreement"],distribution:["ˌdɪstrɪˈbjuːʃn","分配；分销","the way goods are supplied to people"],export:["ɪkˈspɔːt","出口","to sell goods to another country"],financial:["faɪˈnænʃl","金融的；财务的","relating to money"],source:["sɔːs","来源；源头","where something comes from"]}},
+{id:"s2",src:"AWL Sublist 1",title:"How a New Rule Becomes Law",p:[
+"In most countries, a new law cannot simply appear overnight. It must follow a clear [[procedure|procedure]], and every step plays a [[role|role]] in protecting the people.",
+"The [[process|process]] usually begins when a public [[issue|issues]], such as air pollution, becomes too serious to ignore. Citizens and the media demand a [[response|response]], and the government decides to make a new [[policy|policy]].",
+"Next, lawmakers write a draft. Each [[section|section]] of the draft must give a precise [[definition|definition]] of its key terms, because a vague word can lead to a different [[interpretation|interpretation]] later in court. Lawyers check that the draft fits the [[structure|structure]] of existing laws and does not break any [[constitutional|constitutional]] rights.",
+"Then the draft is debated. Many groups are [[involved|involved]]: experts, business owners and ordinary voters. Some people [[assume|assume]] that the debate is a waste of time, but it often reveals problems that nobody had noticed. A basic [[principle|principle]] of good [[legislation|legislation]] is that the people who will follow a law should have a chance to discuss it first.",
+"Finally, after a vote, the law is [[established|established]]. Courts and government [[authorities|authority]] now have the [[legal|legal]] power to enforce it. Every company is [[required|required]] to obey, and the [[context|context]] of the original problem helps judges decide how strictly to apply it."],
+g:{procedure:["prəˈsiːdʒə","程序；步骤","the official way of doing something"],role:["rəʊl","作用；角色","the part someone or something plays"],process:["ˈprəʊses","过程","a series of steps toward a result"],issues:["ˈɪʃuːz","问题；议题","important subjects people discuss"],response:["rɪˈspɒns","回应；反应","an answer or reaction"],policy:["ˈpɒləsi","政策","a plan of action agreed by a government"],section:["ˈsekʃn","部分；条款","one of the parts of something"],definition:["ˌdefɪˈnɪʃn","定义","a statement of what a word means"],interpretation:["ɪnˌtɜːprɪˈteɪʃn","解释；理解","the way something is understood"],structure:["ˈstrʌktʃə","结构","the way parts are arranged"],constitutional:["ˌkɒnstɪˈtjuːʃənl","宪法的","allowed by or relating to a constitution"],involved:["ɪnˈvɒlvd","参与的；涉及的","taking part in something"],assume:["əˈsjuːm","假定；认为","to think something is true without proof"],principle:["ˈprɪnsəpl","原则","a basic rule or belief"],legislation:["ˌledʒɪsˈleɪʃn","立法；法规","laws, or the making of laws"],established:["ɪˈstæblɪʃt","确立的；建立的","set up officially"],authority:["ɔːˈθɒrəti","权力；当局","official power, or a body that has it"],legal:["ˈliːɡl","法律的；合法的","relating to or allowed by law"],required:["rɪˈkwaɪəd","必需的；被要求的","made necessary by a rule"],context:["ˈkɒntekst","背景；语境","the situation in which something happens"]}},
+{id:"s3",src:"AWL Sublist 1",title:"Learning Words Like a Scientist",p:[
+"Can you learn new words the way a scientist studies nature? Some [[research|research]] suggests that you can.",
+"Start with a simple [[theory|theory]]: a word is remembered better when it is met in a story than when it sits alone in a list. To test this [[concept|concept]], a team of teachers [[identified|identified]] two groups of students with [[similar|similar]] reading levels. The first group used word lists; the second read short articles that contained the same words.",
+"The teachers controlled other [[variables|variables]], such as study time and the [[specific|specific]] words chosen. They used the same [[assessment|assessment]] for both groups: a test given one week later. The [[evidence|evidence]] was [[consistent|consistent]] across three classes. The readers remembered more.",
+"Why might this [[occur|occur]]? One explanation is that a story gives each word a [[function|function]]. It does a job in a sentence, connected to people and events, so the brain has more hooks to hold it. A meaning [[derived|derived]] from context is also harder to forget than a translation copied from a dictionary.",
+"There is no magic [[formula|formula]], of course. But the results [[indicate|indicate]] a practical [[method|method]]: read, notice the words you do not know, collect them, and meet them again in a new text. This [[approach|approach]] turns daily reading into a learning [[environment|environment]] that is always [[available|available]]. In other words, you can [[create|create]] your own vocabulary course."],
+g:{research:["rɪˈsɜːtʃ","研究","careful study to find new facts"],theory:["ˈθɪəri","理论","an idea that tries to explain something"],concept:["ˈkɒnsept","概念","a general idea"],identified:["aɪˈdentɪfaɪd","识别；确定","found and recognised"],similar:["ˈsɪmələ","相似的","almost the same"],variables:["ˈveəriəblz","变量","things that can change in an experiment"],specific:["spəˈsɪfɪk","特定的；具体的","particular and exact"],assessment:["əˈsesmənt","评估；考核","a test or judgement of quality"],evidence:["ˈevɪdəns","证据","facts that show something is true"],consistent:["kənˈsɪstənt","一致的","the same each time"],occur:["əˈkɜː","发生","to happen"],function:["ˈfʌŋkʃn","功能；作用","the job something does"],derived:["dɪˈraɪvd","得来的；派生的","taken or developed from something"],formula:["ˈfɔːmjələ","公式；方法","a fixed method or rule"],indicate:["ˈɪndɪkeɪt","表明","to show or suggest"],method:["ˈmeθəd","方法","a way of doing something"],approach:["əˈprəʊtʃ","方法；途径","a way of dealing with something"],environment:["ɪnˈvaɪrənmənt","环境","the conditions around you"],available:["əˈveɪləbl","可获得的","able to be used or obtained"],create:["kriˈeɪt","创造","to make something new"]}}];
+
+const LISTS=[["awl","学术词汇 AWL（570 族）"],["cet0","大学英语 · 一般要求"],["cet1","大学英语 · 较高要求 ★"],["cet2","大学英语 · 更高要求 ▲"],["active","大学英语积极词汇"],["phrases","大学英语词组"]];
+const TOPICS=["campus life","a part-time job","climate change","city transport","online shopping","sleep and health","space travel","a small business","sports training","food and culture","artificial intelligence","a museum visit","friendship","ancient history","renewable energy","a job interview","social media","volunteering","the ocean","music and the brain"];
+const IV=[0,1,2,4,7,15];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+let W={},S={w:{},g:{},done:{},sel:"awl",n:40,t:0},ARTS=[],tab="read",cur=null,db=null,uid=null,sample=null,busy=false,rev=null,saveT=null;
+
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function save(){S.t=Date.now();lsSet("cj_state",S);clearTimeout(saveT);saveT=setTimeout(async()=>{if(db&&uid){try{await db.collection("data/users/"+uid).doc("state").set({json:JSON.stringify(S)})}catch(e){}}},1500)}
+async function saveArt(a){lsSet("cj_arts",ARTS);if(db&&uid){try{await db.collection("data/users/"+uid).doc("a_"+a.id).set({json:JSON.stringify(a)})}catch(e){toast("文章只存在本机：云端保存失败")}}}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2200)}
+function allArts(){return [...ARTS.slice().sort((a,b)=>b.ts-a.ts),...SEED]}
+function listWords(k){return k==="awl"?W.awl.flat():W[k]||[]}
+function gl(k,a){const g=(a&&a.g&&a.g[k])||S.g[k];return g?{ipa:g[0]||"",zh:g[1]||"",en:g[2]||""}:null}
+function stat(k){return S.w[k]?S.w[k][0]:0}
+function N(){return S.n||40}
+function learning(){return Object.keys(S.w).filter(k=>S.w[k][0]===1)}
+function dueList(){const d=today();return learning().filter(k=>S.w[k][2]<=d)}
+function mastered(){return Object.keys(S.w).filter(k=>S.w[k][0]===2)}
+
+function parseP(p,a){
+  let out="",i=0;const re=/\[\[([^\]|]+)\|([^\]]+)\]\]/g;let m;
+  const plain=t=>esc(t).replace(/[A-Za-z][A-Za-z'’-]*/g,w=>`<span class="w" data-w="${w}">${w}</span>`);
+  while((m=re.exec(p))){out+=plain(p.slice(i,m.index));const k=m[2].trim(),s=stat(k);
+    out+=`<span class="t${s===1?" unk":s>=2?" ok":""}" data-k="${esc(k)}" role="button" tabindex="0">${esc(m[1])}</span>`;i=re.lastIndex}
+  return out+plain(p.slice(i));
+}
+function targets(a){const r=new Set();const re=/\[\[[^\]|]+\|([^\]]+)\]\]/g;for(const p of a.p){let m;while((m=re.exec(p)))r.add(m[1].trim())}return [...r]}
+function sentenceOf(a,k){for(const p of a.p){for(const s of p.split(/(?<=[.!?])\s+/)){if(s.includes("|"+k+"]]"))return s}}return ""}
+function ctxHTML(s,k){return esc(s.replace(/\[\[([^\]|]+)\|([^\]]+)\]\]/g,(x,t,kk)=>kk.trim()===k?"\u0001"+t+"\u0002":t)).replace("\u0001","<b>").replace("\u0002","</b>")}
+function words(a){return a.p.join(" ").replace(/\[\[([^\]|]+)\|[^\]]+\]\]/g,"$1").split(/\s+/).length}
+
+function ring(p,c){const r=14,C=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 34 34"><circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="17" cy="17" r="${r}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 17 17)"/></svg>`}
+function statsBar(){const seen=Object.keys(S.w).length,L=learning().length,M=mastered().length,known=seen-L;
+  const pk=seen?known/seen:0,pm=seen?M/seen:0;
+  return `<div class="stats"><div class="stat">${ring(pk,"var(--grn)")}<div><b>${Math.round(pk*100)}%</b>认识率</div></div><div class="stat">${ring(pm,"var(--amb)")}<div><b>${L}</b>生词中</div></div><div class="stat"><div><b>${dueList().length}</b>今天待复习</div></div></div>`}
+
+function render(){
+  const steps={read:0,book:1,mem:2,lib:3}[tab];
+  $("#steps").innerHTML=[0,1,2,3].map(i=>`<i class="${i<=steps?"on":""}"></i>`).join("");
+  const d=dueList().length,L=learning().length;
+  $("#nav").innerHTML=[["read","阅","阅读"],["book","藏","生词本",L],["mem","忆","记忆",d],["lib","库","词库"]].map(([k,i,t,n])=>`<button class="${tab===k?"on":""}" data-tab="${k}"><b>${i}</b>${t}${n?`<span class="badge">${n}</span>`:""}</button>`).join("");
+  const m=$("#main");
+  if(tab==="read"&&cur){m.innerHTML=readerView(cur);return}
+  m.innerHTML=tab==="read"?readList():tab==="book"?bookView():tab==="mem"?memView():libView();
+}
+function readList(){
+  const arts=allArts();
+  return `<h2>阅读</h2><p class="sub">只读文章，不背词表。点<b>加粗词</b>看释义，把不认识的收进生词本。</p>${statsBar()}
+  ${genBox()}
+  ${arts.map(a=>{const ts=targets(a),u=ts.filter(k=>stat(k)===1).length,dn=S.done[a.id];
+    return `<button class="card art" data-open="${esc(a.id)}"><h3>${esc(a.title)}</h3><div class="meta"><span>${esc(a.src)}</span><span>· ${ts.length} 个目标词</span><span>· ${Math.max(1,Math.round(words(a)/180))} 分钟</span>${dn?`<span class="tag done">已读</span>`:""}${u?`<span class="tag">${u} 个生词</span>`:""}</div><p class="prev">${esc(a.p[0].replace(/\[\[([^\]|]+)\|[^\]]+\]\]/g,"$1"))}</p></button>`}).join("")}`;
+}
+function genBox(){
+  const L=learning().length,name=(LISTS.find(l=>l[0]===S.sel)||LISTS[0])[1];
+  if(busy)return `<div class="card"><div class="load"><span class="spin"></span><span id="gs">Claude 正在写文章…</span></div></div>`;
+  return `<div class="card"><div class="row"><button class="btn pri" data-gen="new">新文章 · ${esc(name)}</button>${L?`<button class="btn" data-gen="rev">用 ${Math.min(L,N())} 个生词再写一篇</button>`:""}</div><div class="row" style="margin-top:10px;align-items:center"><span class="note" style="flex:none">每篇词数</span>${[20,40,60].map(n=>`<button class="btn ${N()===n?"sel":""}" data-n="${n}">${n}</button>`).join("")}</div><p class="note" style="margin:8px 0 0">${sample===null?"AI 写文章需要在 claude.ai 中打开本页并允许“询问 Claude”。":"在“词库”里切换词表；每篇塞满所选数量的新词，再混入几个还没掌握的生词。"}</p></div>`;
+}
+function readerView(a){
+  const ts=targets(a),u=ts.filter(k=>stat(k)===1).length;
+  return `<button class="back" data-back>‹ 返回</button><div class="card reader"><h3>${esc(a.title)}</h3><div class="meta" style="margin-bottom:14px"><span>${esc(a.src)}</span><span>· ${ts.length} 个目标词</span></div>${a.p.map(p=>`<p>${parseP(p,a)}</p>`).join("")}</div>
+  <div class="card"><p class="sub" style="margin:0 0 10px">读完后，没点成“不认识”的目标词会记为认识。本篇已收集 <b>${u}</b> 个生词。</p><div class="row"><button class="btn pri" data-finish>读完了</button></div></div>`;
+}
+function bookView(){
+  const L=learning().sort((a,b)=>S.w[a][1]-S.w[b][1]);
+  if(!L.length)return `<h2>生词本</h2><p class="sub">在文章里点不认识的词，它们会出现在这里。</p><div class="card empty">还没有生词。去读一篇文章吧。</div>`;
+  return `<h2>生词本</h2><p class="sub"><b>${L.length}</b> 个生词。绿点是记忆进度，满 5 个点就算掌握。</p>
+  <div class="card"><div class="row"><button class="btn pri" data-gen="rev" ${busy?"disabled":""}>${busy?"正在写…":`用生词写新文章（${Math.min(L.length,N())} 个）`}</button></div></div>
+  <div class="card">${L.map(k=>{const g=S.g[k]||[];return `<div class="li"><div style="flex:1"><div class="k">${esc(k)}</div><div class="m">${esc(g[1]||"")}${g[3]?" · "+esc(g[3].replace(/\[\[([^\]|]+)\|[^\]]+\]\]/g,"$1")):""}</div></div><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${S.w[k][1]>=i?"on":""}"></i>`).join("")}</div><button class="x" data-known="${esc(k)}" aria-label="标为已认识">✓</button></div>`}).join("")}</div>`;
+}
+function memView(){
+  const due=dueList();
+  if(!rev||!due.includes(rev.k))rev=due.length?{k:due[0],show:false}:null;
+  if(!rev)return `<h2>记忆</h2><p class="sub">间隔复习：1、2、4、7、15 天后再见。</p>${statsBar()}<div class="card empty">今天没有要复习的词。<br>${learning().length?"明天再来，或者用生词写一篇新文章。":"先去读文章、收集生词。"}</div>`;
+  const k=rev.k,g=S.g[k]||[],b=S.w[k][1];
+  return `<h2>记忆</h2><p class="sub">还剩 <b>${due.length}</b> 个。先回想意思，再点卡片看答案。</p>${statsBar()}
+  <div class="card flip" data-reveal role="button" tabindex="0">
+  ${g[3]?`<div class="ctx">${ctxHTML(g[3],k)}</div>`:""}
+  ${rev.show?`<div class="hw" style="justify-content:center">${esc(k)}<span class="ipa">${g[0]?"/"+esc(g[0])+"/":""}</span><button class="spk" data-say="${esc(k)}" aria-label="朗读">🔊</button></div><div class="zh" style="text-align:center">${esc(g[1]||"")}</div><p class="en" style="text-align:center">${esc(g[2]||"")}</p>`:`<div class="big">${esc(k)}</div><p class="hint">点卡片查看释义</p>`}
+  </div>
+  ${rev.show?`<div class="grade"><button class="g1" data-grade="1">← 不认识<small>明天</small></button><button class="g2" data-grade="2">模糊<small>${IV[Math.max(1,b)]} 天</small></button><button class="g3" data-grade="3">认识 →<small>${b>=5?"掌握":IV[Math.min(5,b+1)]+" 天"}</small></button></div>`:""}`;
+}
+function libView(){
+  return `<h2>词库</h2><p class="sub">选一个词表，“新文章”会从里面挑你还没见过的词。</p>${statsBar()}
+  <div class="card">${LISTS.map(([k,n])=>{const ws=listWords(k),T=ws.length;let L=0,K=0;for(const w of ws){const s=stat(w);if(s===1)L++;else if(s)K++}
+  return `<div class="src"><div class="top"><strong>${esc(n)}</strong><button class="btn ${S.sel===k?"pri":""}" data-sel="${k}">${S.sel===k?"使用中":"选用"}</button></div><div class="bar"><i style="width:${K/T*100}%;background:var(--grn)"></i><i style="width:${L/T*100}%;background:var(--amb)"></i></div><div class="meta">已认识 ${K} · 生词 ${L} · 未读到 ${T-K-L} / 共 ${T}</div></div>`}).join("")}</div>
+  <div class="card note">循环方法：读文章，把不认识的词收进生词本；用生词再写一篇，再读，再收集。“认识”连续答对 5 次（间隔 1→15 天）就算掌握，并移出生词本。<br>词表来自你上传的《大学英语参考词汇表》（一般 4794、较高 1601、更高 1280）、积极词汇 2367、词组 1869 和 AWL 十组。</div>`;
+}
+
+function openSheet(k,a,el){
+  const g=gl(k,a),s=stat(k),sent=a?sentenceOf(a,k):"";
+  $("#pop").innerHTML=`<div class="hw">${esc(k)}<span class="ipa">${g&&g.ipa?"/"+esc(g.ipa)+"/":""}</span><button class="spk" data-say="${esc(k)}" aria-label="朗读">🔊</button></div>
+  <div class="zh">${g?esc(g.zh):'<span class="note" id="lk">还没有释义</span>'}</div><p class="en">${g?esc(g.en):""}</p>
+  ${sent?`<div class="ctx">${ctxHTML(sent,k)}</div>`:""}
+  <div class="row">${!g&&sample?`<button class="btn" data-lookup="${esc(k)}">AI 查词</button>`:""}<button class="btn ${s===1?"":"pri"}" data-add="${esc(k)}">${s===1?"已在生词本":"不认识 · 收藏"}</button>${a&&targets(a).includes(k)?`<button class="btn" data-ok="${esc(k)}">认识</button>`:""}</div>`;
+  $("#sheet").classList.add("on");$("#sheet").dataset.k=k;
+}
+function closeSheet(){$("#sheet").classList.remove("on")}
+function addUnknown(k,a){
+  const g=gl(k,a),sent=a?sentenceOf(a,k)||"":(S.g[k]||[])[3]||"";
+  S.g[k]=[g?g.ipa:"",g?g.zh:"",g?g.en:"",sent];
+  const o=S.w[k];S.w[k]=[1,0,today()+1,a?a.id:"",(o?o[4]||0:0)+1];save();toast(`已收进生词本：${k}`);
+}
+function grade(n){
+  const k=rev.k,w=S.w[k];let b=w[1];
+  if(n===1){b=0;w[2]=today()+1;w[4]=(w[4]||0)+1}
+  else if(n===2){w[2]=today()+IV[Math.max(1,b)]}
+  else{b++;if(b>=5){w[0]=2;delete S.g[k];toast(`掌握：${k}`)}else w[2]=today()+IV[b]}
+  w[1]=Math.min(b,5);rev=null;save();render();
+}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("此设备不支持朗读")}}
+
+async function gen(mode){
+  if(busy)return;if(!sample){toast("需要在 claude.ai 打开并允许“询问 Claude”");return}
+  let keys=[];const L=learning().sort((a,b)=>(S.w[b][4]||0)-(S.w[a][4]||0));
+  if(mode==="rev"){keys=L.slice(0,N())}
+  else{const fresh=listWords(S.sel).filter(w=>!S.w[w]).slice(0,N());if(!fresh.length){toast("这个词表已经全部读到了，换一个吧");return}keys=[...fresh,...L.slice(0,Math.round(N()/5))]}
+  if(!keys.length){toast("生词本是空的");return}
+  busy=true;render();
+  const topic=TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  const prompt=`You write graded English reading for a Chinese university student preparing for CET-4/6.
+This is for vocabulary drilling, not literature: pack the target items in densely. Write ONE article of about ${Math.max(250,keys.length*12)} words in short paragraphs, loosely about: ${topic}. It may wander between ideas; perfect logic does not matter, but every sentence must be grammatical and use each item in a way that shows its meaning. Keep the other vocabulary at CET-4 level.
+You MUST use every item below at least once (inflected forms are fine; for phrases with sb/sth, fill in real words):
+${keys.map(k=>"- "+k).join("\n")}
+Mark EVERY use of an item as [[text as it appears|item exactly as listed]], e.g. [[analysed|analyse]] or [[accused him of|accuse sb of sth]]. Do not mark any other words.
+Return ONLY JSON, no code fences:
+{"title":"...","paragraphs":["...","..."],"gloss":{"<item exactly as listed>":["IPA without slashes (empty for phrases)","简洁中文释义（按文中用法）","short English definition"]}}
+gloss must have one entry for every item.`;
+  try{
+    const r=await sample(prompt,{modelTier:keys.length>30?"complex":"default",cache:false,onText:({text})=>{const e=$("#gs");if(e)e.textContent=`Claude 正在写文章… ${text.length} 字符`}});
+    let t=r.text.trim().replace(/^```(?:json)?/,"").replace(/```$/,"");t=t.slice(t.indexOf("{"),t.lastIndexOf("}")+1);
+    const j=JSON.parse(t);if(!Array.isArray(j.paragraphs)||!j.paragraphs.length)throw 0;
+    const a={id:Date.now().toString(36),ts:Date.now(),title:String(j.title||topic),src:mode==="rev"?"生词复读":(LISTS.find(l=>l[0]===S.sel)||[])[1],p:j.paragraphs.map(String),g:{}};
+    for(const [k,v] of Object.entries(j.gloss||{}))if(Array.isArray(v))a.g[k]=v.slice(0,3).map(String);
+    ARTS.push(a);busy=false;await saveArt(a);cur=a;tab="read";render();scrollTo(0,0);
+  }catch(e){busy=false;render();toast(e&&e.code==="rate_limited"?"请求太频繁，稍后再试":e&&e.code==="not_granted"?"未允许“询问 Claude”":"生成失败，再试一次")}
+}
+
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-n],[data-tab],[data-open],[data-back],[data-finish],.t,.w,[data-add],[data-ok],[data-say],[data-lookup],[data-gen],[data-sel],[data-known],[data-reveal],[data-grade]");
+  if(e.target.id==="sheet"){closeSheet();return}
+  if(!t)return;const d=t.dataset;
+  if(d.say){e.stopPropagation();say(d.say);return}
+  if(d.tab){tab=d.tab;cur=null;closeSheet();render();scrollTo(0,0)}
+  else if(d.open){cur=allArts().find(a=>a.id===d.open);render();scrollTo(0,0)}
+  else if(d.back!==undefined){cur=null;render()}
+  else if(d.finish!==undefined){for(const k of targets(cur))if(!S.w[k])S.w[k]=[3,0,0,cur.id,0];S.done[cur.id]=1;save();toast("已记录本篇");cur=null;render();scrollTo(0,0)}
+  else if(t.classList.contains("t")){openSheet(d.k,cur,t)}
+  else if(t.classList.contains("w")){document.querySelectorAll(".w.x").forEach(x=>x.classList.remove("x"));t.classList.add("x");openSheet(d.w.toLowerCase(),null,t)}
+  else if(d.add){addUnknown(d.add,cur);closeSheet();render()}
+  else if(d.ok){const k=d.ok;if(S.w[k]&&S.w[k][0]===1)S.w[k][0]=3;else if(!S.w[k])S.w[k]=[3,0,0,cur?cur.id:"",0];save();closeSheet();render()}
+  else if(d.lookup){lookup(d.lookup)}
+  else if(d.gen){gen(d.gen)}
+  else if(d.sel){S.sel=d.sel;save();render()}
+  else if(d.n){S.n=+d.n;save();render()}
+  else if(d.known){S.w[d.known][0]=3;delete S.g[d.known];save();render()}
+  else if(d.grade){grade(+d.grade)}
+  else if(d.reveal!==undefined&&rev&&!rev.show){rev.show=true;render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet();if((e.key==="Enter"||e.key===" ")&&e.target.matches(".t,[data-reveal]")){e.preventDefault();e.target.click()}});
+async function lookup(k){
+  const el=$("#lk");if(el)el.textContent="查询中…";
+  try{const r=await sample(`Give a concise dictionary entry for the English word "${k}" for a Chinese learner. Return ONLY JSON: ["IPA without slashes","简洁中文释义","short English definition"]`,{modelTier:"quick"});
+    const t=r.text;const v=JSON.parse(t.slice(t.indexOf("["),t.lastIndexOf("]")+1));S.g[k]=[v[0]||"",v[1]||"",v[2]||"",(S.g[k]||[])[3]||""];save();openSheet(k,null)}
+  catch(e){if(el)el.textContent="查询失败"}
+}
+
+(async()=>{
+  const st=lsGet("cj_state");if(st)S=Object.assign(S,st);ARTS=lsGet("cj_arts")||[];
+  try{W=await (await fetch("words.json")).json()}catch(e){$("#main").innerHTML='<div class="card empty">词表载入失败，请刷新。</div>';return}
+  render();
+  if(window.claude&&claude.use){
+    claude.use("sample").then(s=>{sample=s;render()});
+    const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+    if(d&&u){uid=await u.id();if(uid){db=d;try{
+      const snap=await db.collection("data/users/"+uid).get();let changed=false;
+      for(const doc of snap.docs){const v=doc.data();if(!v||!v.json)continue;const o=JSON.parse(v.json);
+        if(doc.id==="state"){if((o.t||0)>(S.t||0)){S=Object.assign(S,o);changed=true}}
+        else if(!ARTS.some(a=>a.id===o.id)){ARTS.push(o);changed=true}}
+      if(changed){lsSet("cj_state",S);lsSet("cj_arts",ARTS);render()}
+      if(!snap.docs.some(x=>x.id==="state")&&Object.keys(S.w).length)save();
+      for(const a of ARTS)if(!snap.docs.some(x=>x.id==="a_"+a.id))saveArt(a);
+    }catch(e){}}}
+  }
+})();
+}
+</script>
+</body>
+</html>
