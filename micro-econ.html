@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>微观经济学 6–9 章图解</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+/* 布局思路：单栏讲义，每个知识点 = 几句话 + 一张可拖动的图 + 读数 */
+:root{
+  --bg:#f3f5f7; --card:#ffffff; --ink:#18222d; --ink-2:#4a5866; --ink-3:#8593a0; --line:#dde3e9;
+  --accent:#0b6e75;
+  --mc:#c63d2c; --ac:#1c5fc0; --avc:#16855a; --mr:#8544b8; --afc:#8a7a2a;
+  --good:#16855a; --bad:#c63d2c; --dwl:#d08a00;
+  --f-display:"Noto Serif SC","Songti SC","SimSun",serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#11171d; --card:#1a222b; --ink:#e8edf2; --ink-2:#aab6c2; --ink-3:#73808d; --line:#2c3742;
+    --accent:#4fc3c9;
+    --mc:#ff7a66; --ac:#6ea8ff; --avc:#4fd09a; --mr:#c592f5; --afc:#d6c462;
+    --good:#4fd09a; --bad:#ff7a66; --dwl:#f2b33d;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#11171d; --card:#1a222b; --ink:#e8edf2; --ink-2:#aab6c2; --ink-3:#73808d; --line:#2c3742;
+  --accent:#4fc3c9;
+  --mc:#ff7a66; --ac:#6ea8ff; --avc:#4fd09a; --mr:#c592f5; --afc:#d6c462;
+  --good:#4fd09a; --bad:#ff7a66; --dwl:#f2b33d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .in{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav a{color:var(--ink-2);text-decoration:none;font-size:14px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+nav a:hover,nav a:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px;display:flex;flex-direction:column;gap:20px}
+header h1{font-family:var(--f-display);font-size:30px;line-height:1.3;margin:8px 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--ink-2)}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:60px}
+h2{font-family:var(--f-display);font-size:23px;margin:22px 0 0;padding-top:18px;border-top:2px solid var(--ink);text-wrap:balance}
+h2 small{display:block;font-family:var(--f-body);font-weight:400;font-size:14px;color:var(--ink-2)}
+h3{font-size:17px;margin:8px 0 0}
+p{margin:0}
+ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
+b,strong{font-weight:700}
+.k-mc{color:var(--mc)} .k-ac{color:var(--ac)} .k-avc{color:var(--avc)} .k-mr{color:var(--mr)} .k-dwl{color:var(--dwl)}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+figure svg{display:block;width:100%;height:auto}
+figcaption{font-size:14px;color:var(--ink-2);line-height:1.6}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair h4{margin:0 0 2px;font-size:13px;font-weight:500;color:var(--ink-2)}
+@media (max-width:560px){.pair{grid-template-columns:1fr}}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.ctl label{font-weight:500;white-space:nowrap}
+.ctl input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+.ctl input:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:6px;margin:0}
+.ro div{background:var(--bg);border-radius:8px;padding:6px 10px}
+.ro dt{font-size:12px;color:var(--ink-2)}
+.ro dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{font-size:14px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg);border-radius:0 8px 8px 0}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:999px;border:1.5px solid currentColor;margin-right:6px}
+.pill.good{color:var(--good)} .pill.bad{color:var(--bad)} .pill.mid{color:var(--dwl)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--ink-2);font-weight:500}
+.gl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px 12px}
+.gl h3{margin:0 0 4px;font-size:14px;color:var(--accent)}
+.gl td:first-child{white-space:nowrap}
+.gn{font-size:14px;color:var(--ink-2);margin-top:8px}
+.pre{border:1.5px dashed var(--accent);border-radius:10px;padding:12px 16px;margin-top:6px}
+.pre h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+.pre ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.go{font-size:13px;color:var(--ink-3);white-space:nowrap}
+.qc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.qc h3{margin:0;font-size:17px}
+.qn{display:inline-block;font-size:12px;font-weight:700;color:var(--card);background:var(--accent);border-radius:6px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+.src{font-size:13px;color:var(--ink-3)}
+.qc ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:3px}
+.ex{font-size:14px;background:var(--bg);border-radius:8px;padding:8px 12px;font-variant-numeric:tabular-nums}
+.kp{font-size:14px;color:var(--ink-2)}
+.kp a,.qc a{color:var(--accent)}
+.must{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.must ol{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+/* 图内样式 */
+svg text{font-family:var(--f-body);font-size:12px;fill:var(--ink-2)}
+svg .ax{stroke:var(--ink-2);stroke-width:1.2}
+svg .grid{stroke:var(--line);stroke-width:1}
+svg .cv{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+svg .thin{stroke-width:1.6}
+svg .bold{stroke-width:5}
+svg .dash{stroke:var(--ink-3);stroke-width:1.2;stroke-dasharray:5 4;fill:none}
+svg .faded{opacity:.35}
+svg .s-mc{stroke:var(--mc)} svg .s-ac{stroke:var(--ac)} svg .s-avc{stroke:var(--avc)} svg .s-mr{stroke:var(--mr)} svg .s-afc{stroke:var(--afc)} svg .s-ink{stroke:var(--ink)}
+svg .f-mc{fill:var(--mc)} svg .f-ac{fill:var(--ac)} svg .f-avc{fill:var(--avc)} svg .f-mr{fill:var(--mr)} svg .f-afc{fill:var(--afc)} svg .f-ink{fill:var(--ink)} svg .f-dwl{fill:var(--dwl)}
+svg .a-good{fill:var(--good);opacity:.2} svg .a-bad{fill:var(--bad);opacity:.2} svg .a-dwl{fill:var(--dwl);opacity:.4}
+svg .b{font-weight:700}
+</style>
+</head>
+<body>
+<nav aria-label="章节"><div class="in">
+  <a href="#ch6">6 生产</a><a href="#ch7">7 成本</a><a href="#ch8">8 完全竞争</a><a href="#ch9">9 垄断</a><a href="#exam">必考题型</a><a href="#must">必背 5 句</a>
+</div></nav>
+<main>
+<header>
+  <h1>微观经济学 6–9 章图解</h1>
+  <p>萨缪尔森第 19 版。每张图都能拖：先拖滑块看曲线怎么动，再读下面的结论。图中数字是为了好算而设的示例。</p>
+</header>
+
+<!-- ================= 第6章 ================= -->
+<section id="ch6">
+  <h2>第 6 章 生产和企业组织<small>投入怎么变成产出</small></h2>
+  <div class="gl"><h3>本章符号</h3><div class="tw"><table><thead><tr><th>符号</th><th>英文全称</th><th>中文</th><th>一句话</th></tr></thead><tbody><tr><td><b>Q</b></td><td>Quantity</td><td>产量</td><td>产出了多少</td></tr><tr><td><b>L</b></td><td>Labor</td><td>劳动</td><td>雇了多少人</td></tr><tr><td><b>K</b></td><td>Capital（德语 Kapital）</td><td>资本</td><td>厂房、机器</td></tr><tr><td><b>F( )</b></td><td>Function</td><td>生产函数</td><td>投入到产出的对应关系</td></tr><tr><td><b>TP</b></td><td>Total Product</td><td>总产量</td><td>一共产出多少</td></tr><tr><td><b>AP</b></td><td>Average Product</td><td>平均产量</td><td>TP ÷ L，人均产出</td></tr><tr><td><b>MP</b></td><td>Marginal Product</td><td>边际产量</td><td>多雇 1 人多出的产量</td></tr><tr><td><b>Δ</b></td><td>Delta</td><td>变化量</td><td>ΔTP 就是 TP 变了多少</td></tr></tbody></table></div><p class="gn">规律：T = Total 总，A = Average 平均，M = Marginal 边际（最后多出来的那一份）。后面三章的缩写都按这个规律拼。</p></div>
+  <ul>
+    <li><b>生产函数</b> Q = F(L, K)：给定技术下，投入能换来的最大产出。</li>
+    <li><b>短期</b>：有要素调不动（厂房）。<b>长期</b>：所有要素都能调。分界不看时间长短。</li>
+    <li>边际产量 MP = ΔTP/ΔL（多雇一个人多出的产量），平均产量 AP = TP/L（人均产量）。</li>
+  </ul>
+
+  <h3>图 1　总产量、平均产量、边际产量</h3>
+  <p>小厨房里不断加厨师：前几个人分工配合，越加越划算；人再多就互相撞，最后帮倒忙。这就是<b>边际报酬递减</b>。</p>
+  <figure>
+    <svg id="g-tp" role="img" aria-label="总产量曲线：先加速上升，再减速上升，最后下降"></svg>
+    <svg id="g-mp" role="img" aria-label="边际产量穿过平均产量的最高点，边际产量为零时总产量最大"></svg>
+    <div class="ctl"><label for="sL">劳动 L</label><input type="range" id="sL" min="0.5" max="8" step="0.1" value="3"></div>
+    <dl class="ro" id="ro-prod"></dl>
+    <p class="hint" id="hint-prod" aria-live="polite"></p>
+    <figcaption>上图里，<span class="k-mc">红色切线</span>的斜率是 MP，<span class="k-avc">绿色射线</span>（从原点连过来）的斜率是 AP。两条线重合的那一点，就是下图 MP 与 AP 相交、AP 最高的那一点。示例函数 TP = 21L + 9L² − L³。</figcaption>
+  </figure>
+  <ul>
+    <li><b>身高类比</b>：AP 是全班平均身高，MP 是新同学身高。新同学比平均高，平均就涨；比平均矮，平均就跌。</li>
+    <li><b>三个阶段</b>：① AP 还在涨，继续加人；② AP 下降但 MP 仍为正，是理性企业的选择区间；③ MP 为负，加人反而减产。</li>
+  </ul>
+
+  <h3>长期：规模报酬</h3>
+  <ul>
+    <li>所有投入同时翻倍，产出多于翻倍是<b>递增</b>（化工），刚好翻倍是<b>不变</b>（手工艺），不到翻倍是<b>递减</b>（管理失灵）。</li>
+    <li>易混：边际报酬递减是短期只加一种要素，规模报酬是长期全部要素一起加。</li>
+    <li><b>范围经济</b>：一条产线同时做两种产品，比分开做便宜。</li>
+  </ul>
+  <h3>企业组织</h3>
+  <ul>
+    <li><b>企业为什么存在</b>（科斯）：市场上找人、谈判、监督都有交易成本，太高时不如放进企业里用命令协调。</li>
+    <li><b>委托—代理问题</b>：股东要长期价值，经理盯当年奖金。</li>
+  </ul>
+  <div class="pre"><h3>下一章课前问题：第 7 章 成本分析</h3><ol><li>多生产一件东西，要多花多少钱？ <span class="go">→ 图 2，边际成本 MC</span></li><li>平均成本什么时候往下走，什么时候往上走？ <span class="go">→ 图 2，MC 与 AC 的追赶</span></li><li>同样做 10 件，钱该多花在人身上还是机器上？ <span class="go">→ 图 3，最小成本规则</span></li><li>账面上赚钱的店，为什么经济学家说它在亏？ <span class="go">→ 经济利润与隐性成本</span></li><li>已经花掉的钱，为什么不该影响现在的决定？ <span class="go">→ 沉没成本与机会成本</span></li></ol><p class="gn">带着问题读：第 6 章问"投入怎么变成产出"，第 7 章问"这些投入要花多少钱"。</p></div>
+</section>
+
+<!-- ================= 第7章 ================= -->
+<section id="ch7">
+  <h2>第 7 章 成本分析<small>把产量曲线翻译成成本曲线</small></h2>
+  <div class="gl"><h3>本章符号</h3><div class="tw"><table><thead><tr><th>符号</th><th>英文全称</th><th>中文</th><th>一句话</th></tr></thead><tbody><tr><td><b>q</b></td><td>quantity</td><td>单个企业的产量</td><td>小写表示一家企业</td></tr><tr><td><b>FC</b></td><td>Fixed Cost</td><td>固定成本</td><td>不产也要付，如房租</td></tr><tr><td><b>VC</b></td><td>Variable Cost</td><td>可变成本</td><td>随产量变，如食材</td></tr><tr><td><b>TC</b></td><td>Total Cost</td><td>总成本</td><td>FC + VC</td></tr><tr><td><b>AFC</b></td><td>Average Fixed Cost</td><td>平均固定成本</td><td>FC ÷ q</td></tr><tr><td><b>AVC</b></td><td>Average Variable Cost</td><td>平均可变成本</td><td>VC ÷ q</td></tr><tr><td><b>AC</b></td><td>Average Cost</td><td>平均成本</td><td>TC ÷ q，也写作 ATC</td></tr><tr><td><b>MC</b></td><td>Marginal Cost</td><td>边际成本</td><td>多做 1 件多花的钱</td></tr><tr><td><b>w</b></td><td>wage</td><td>工资</td><td>劳动的价格</td></tr><tr><td><b>r</b></td><td>rental rate</td><td>资本租金</td><td>资本的价格</td></tr><tr><td><b>MP<sub>L</sub>、MP<sub>K</sub></b></td><td>Marginal Product of Labor / Capital</td><td>劳动、资本的边际产量</td><td>多用 1 单位该要素多出的产量</td></tr><tr><td><b>SAC</b></td><td>Short-run Average Cost</td><td>短期平均成本</td><td>厂房规模固定时的 AC</td></tr><tr><td><b>LAC</b></td><td>Long-run Average Cost</td><td>长期平均成本</td><td>可以挑厂房规模时的 AC</td></tr></tbody></table></div></div>
+  <ul>
+    <li>总成本 TC = 固定成本 FC + 可变成本 VC；平均成本 AC = AFC + AVC；边际成本 MC = ΔTC/Δq。</li>
+    <li>FC 产量为零也要付（房租），VC 随产量变（食材）。</li>
+  </ul>
+
+  <h3>图 2　成本曲线家族</h3>
+  <figure>
+    <svg id="g-cost" role="img" aria-label="边际成本曲线从下往上依次穿过平均可变成本和平均成本的最低点"></svg>
+    <div class="ctl"><label for="sQ">产量 q</label><input type="range" id="sQ" min="3" max="13" step="0.1" value="6"></div>
+    <dl class="ro" id="ro-cost"></dl>
+    <p class="hint" id="hint-cost" aria-live="polite"></p>
+    <figcaption><span class="k-mc">MC</span> 先穿过 <span class="k-avc">AVC</span> 的最低点，再穿过 <span class="k-ac">AC</span> 的最低点（两个圆点）。AC 与 AVC 之间的竖直距离就是 AFC，产量越大越薄。示例：FC = 40，VC = 0.1q³ − 1.5q² + 10q。</figcaption>
+  </figure>
+  <ul>
+    <li>道理和身高一样：这一件的成本（MC）低于平均，平均被拉低；高于平均，平均被拉高。</li>
+    <li>MC 先降后升，正是图 1 里 MP 先升后降的镜像：工人越能干，多做一件越便宜。</li>
+  </ul>
+
+  <h3>图 3　最小成本规则</h3>
+  <p>要生产固定的 10 件，劳动和资本可以互相替代。哪种组合最省钱？</p>
+  <figure>
+    <svg id="g-iso" role="img" aria-label="等产量线与等成本线相切的点是成本最低的投入组合"></svg>
+    <div class="ctl"><label for="sW">工资 w（资本价格 r = 1）</label><input type="range" id="sW" min="0.3" max="4" step="0.1" value="1"></div>
+    <dl class="ro" id="ro-iso"></dl>
+    <p class="hint" id="hint-iso" aria-live="polite"></p>
+    <figcaption><span class="k-ac">蓝色曲线</span>是等产量线（线上每一点都产出 10 件），直线是等成本线（线上每一点花一样多的钱，越靠外越贵）。<span class="k-mc">红线</span>是刚好碰到等产量线的最便宜的那条，切点就是答案。示例函数 Q = √(LK)。</figcaption>
+  </figure>
+  <ul>
+    <li>切点处 <b>MP<sub>L</sub> / w = MP<sub>K</sub> / r</b>：每一元钱花在哪种要素上，换来的边际产量都相等。</li>
+    <li>w 和 r 的单位不同，直接比大小没有意义。看的是<b>相对价格 w/r 往哪边变</b>：工资相对上涨，企业就少用人、多用机器。</li>
+  </ul>
+
+  <h3>图 4　长期平均成本</h3>
+  <figure>
+    <svg id="g-lac" role="img" aria-label="长期平均成本曲线是各个工厂规模的短期平均成本曲线的包络线"></svg>
+    <figcaption>每条细线是一种厂房规模下的短期平均成本（SAC）。长期里企业可以挑厂房，所以 <span class="k-mc">LAC</span> 贴着所有 SAC 的下沿走。下降段是规模经济，上升段是规模不经济。</figcaption>
+  </figure>
+
+  <h3>三种成本和两种利润</h3>
+  <ul>
+    <li><b>沉没成本</b>：已经花了且收不回，决策时不看。电影票买了发现是烂片，该走就走。</li>
+    <li><b>机会成本</b>：放弃的最好的那个选项，决策只看它。</li>
+    <li><b>经济利润 = 会计利润 − 隐性成本</b>。咖啡店账面赚 3 万，自有店面本可收租 2 万，自己打工本可挣 1.5 万，经济利润 = 3 − 2 − 1.5 = −0.5 万。</li>
+    <li>经济利润为零不是白干，是和干别的一样好。</li>
+  </ul>
+  <div class="pre"><h3>下一章课前问题：第 8 章 完全竞争市场</h3><ol><li>如果你只是成千上万个卖家之一，改变不了市场价，该生产多少？ <span class="go">→ 图 5，P = MR = MC</span></li><li>亏本的企业为什么不马上关门？亏到什么程度才该停产？ <span class="go">→ 图 5，停产点</span></li><li>一个行业赚钱了，长期里利润为什么会被抹平？ <span class="go">→ 图 6，自由进入与零利润</span></li><li>经济利润为零，企业为什么还愿意留下来？ <span class="go">→ 回看第 7 章的经济利润</span></li><li>说完全竞争"有效率"是什么意思？它漏掉了什么？ <span class="go">→ P = MC 与总剩余</span></li></ol><p class="gn">带着问题读：第 7 章画出了成本曲线，第 8 章用这些曲线决定企业产多少。</p></div>
+</section>
+
+<!-- ================= 第8章 ================= -->
+<section id="ch8">
+  <h2>第 8 章 完全竞争市场<small>价格接受者该生产多少</small></h2>
+  <div class="gl"><h3>本章符号</h3><div class="tw"><table><thead><tr><th>符号</th><th>英文全称</th><th>中文</th><th>一句话</th></tr></thead><tbody><tr><td><b>P</b></td><td>Price</td><td>价格</td><td>市场价</td></tr><tr><td><b>q / Q</b></td><td>quantity / Quantity</td><td>企业产量 / 行业产量</td><td>小写一家，大写全行业</td></tr><tr><td><b>q*</b></td><td>—</td><td>最优产量</td><td>利润最大时的产量</td></tr><tr><td><b>TR</b></td><td>Total Revenue</td><td>总收益</td><td>P × q，卖了多少钱</td></tr><tr><td><b>MR</b></td><td>Marginal Revenue</td><td>边际收益</td><td>多卖 1 件多收的钱</td></tr><tr><td><b>MC、AC、AVC</b></td><td>见第 7 章</td><td>边际、平均、平均可变成本</td><td></td></tr><tr><td><b>D</b></td><td>Demand</td><td>需求曲线</td><td>D₁、D₂ 是变化前后</td></tr><tr><td><b>S</b></td><td>Supply</td><td>供给曲线</td><td>S₁、S₂ 是变化前后</td></tr></tbody></table></div></div>
+  <ul>
+    <li>企业很多、产品同质、自由进出，所以单个企业只能接受市场价：需求曲线是水平线，多卖一件就多收一个 P，即<b>价格 P = 边际收益 MR</b>。</li>
+    <li>利润最大化的通用条件是边际收益 MR = 边际成本 MC，在这里变成 <b>P = MC</b>。</li>
+  </ul>
+
+  <h3>图 5　短期：盈利、亏损还是停产</h3>
+  <p>把市场价从高往低拖，看企业的四种处境。</p>
+  <figure>
+    <svg id="g-firm" role="img" aria-label="竞争企业在价格等于边际成本处生产，价格低于平均可变成本最低点时停产"></svg>
+    <div class="ctl"><label for="sP">市场价格 P</label><input type="range" id="sP" min="2" max="14" step="0.1" value="11.5"></div>
+    <dl class="ro" id="ro-firm"></dl>
+    <p class="hint" id="hint-firm" aria-live="polite"></p>
+    <figcaption>阴影矩形的面积是利润（绿）或亏损（红）：高 = P − AC，宽 = 产量。<span class="k-mc">加粗的那段 MC</span>（AVC 最低点以上）就是企业的短期供给曲线。成本函数同图 2。</figcaption>
+  </figure>
+  <ul>
+    <li><b>为什么亏着还开门</b>：FC 关不关门都要付。只要 P &gt; AVC，每卖一件还能补回一点房租。</li>
+    <li>餐厅淡季每天收入 800，食材人工 600，房租 500。开门亏 300，关门亏 500，所以继续开。</li>
+  </ul>
+
+  <h3>图 6　长期：利润为什么会被抹平</h3>
+  <figure>
+    <div class="seg" role="group" aria-label="长期调整步骤">
+      <button type="button" id="st0" aria-pressed="true">① 起点</button>
+      <button type="button" id="st1" aria-pressed="false">② 需求增加</button>
+      <button type="button" id="st2" aria-pressed="false">③ 新企业进入</button>
+    </div>
+    <div class="pair">
+      <div><h4>整个市场</h4><svg id="g-mkt" role="img" aria-label="市场供求：需求增加抬高价格，新企业进入使供给右移，价格回到原位"></svg></div>
+      <div><h4>其中一家企业</h4><svg id="g-lr" role="img" aria-label="单个企业：价格高于平均成本时有利润，价格回到最低平均成本时利润为零"></svg></div>
+    </div>
+    <p class="hint" id="hint-lr" aria-live="polite"></p>
+    <figcaption>长期均衡：<b>P = MC = 最低 AC，经济利润为零</b>。亏损时方向相反：企业退出，供给左移，价格回升。你 ppt 里的生猪案例就是这个循环。</figcaption>
+  </figure>
+  <ul>
+    <li><b>长期供给曲线</b>：需求增加后，长期价格回到原位的是<b>成本不变行业</b>（长期供给曲线水平，P = 最低 LAC）；行业扩张推高要素价格、长期价格上升的是<b>成本递增行业</b>（向上倾斜）；长期价格下降的是<b>成本递减行业</b>。</li>
+    <li><b>效率</b>：P = MC 表示消费者对最后一件的评价刚好等于社会多做一件的成本，总剩余最大。</li>
+    <li>有效率不等于公平，还有市场失灵。</li>
+  </ul>
+  <div class="pre"><h3>下一章课前问题：第 9 章 不完全竞争和垄断</h3><ol><li>为什么有的行业只有一两家企业，别人进不来？ <span class="go">→ 规模经济与进入壁垒</span></li><li>垄断者能随便定高价吗？定价受什么约束？ <span class="go">→ 图 7，需求曲线</span></li><li>多卖一件带来的新收入，为什么比这一件的价格还低？ <span class="go">→ MR 表格，MR &lt; P</span></li><li>垄断者怎样选产量和价格才能利润最大？ <span class="go">→ 图 7，MR = MC 后回需求曲线读价</span></li><li>垄断让社会损失了什么？ <span class="go">→ 图 7，无谓损失</span></li></ol><p class="gn">带着问题读：第 8 章的企业只能接受价格（P = MR），第 9 章的企业能影响价格（P &gt; MR）。</p></div>
+</section>
+
+<!-- ================= 第9章 ================= -->
+<section id="ch9">
+  <h2>第 9 章 不完全竞争和垄断<small>有了定价权会怎样</small></h2>
+  <div class="gl"><h3>本章符号</h3><div class="tw"><table><thead><tr><th>符号</th><th>英文全称</th><th>中文</th><th>一句话</th></tr></thead><tbody><tr><td><b>P</b></td><td>Price</td><td>价格</td><td>垄断者自己定</td></tr><tr><td><b>Q</b></td><td>Quantity</td><td>产量</td><td>垄断者就是整个行业</td></tr><tr><td><b>D</b></td><td>Demand</td><td>需求曲线</td><td>每个产量能卖到的最高价</td></tr><tr><td><b>TR</b></td><td>Total Revenue</td><td>总收益</td><td>P × Q</td></tr><tr><td><b>MR</b></td><td>Marginal Revenue</td><td>边际收益</td><td>多卖 1 件多收的钱</td></tr><tr><td><b>MC</b></td><td>Marginal Cost</td><td>边际成本</td><td>多做 1 件多花的钱</td></tr><tr><td><b>AC</b></td><td>Average Cost</td><td>平均成本</td><td>每件平均花的钱</td></tr><tr><td><b>FC</b></td><td>Fixed Cost</td><td>固定成本</td><td>不产也要付</td></tr></tbody></table></div></div>
+  <p>和第 8 章只有一个本质区别：<b>企业面对的</b>需求曲线向下倾斜。完全竞争企业只是市场的一小份，面对的是一条水平线；垄断者就是整个行业，面对的就是向下倾斜的市场需求曲线。想多卖一件就得降价，而且前面每一件都得跟着降，所以<b>边际收益 MR &lt; 价格 P</b>。</p>
+  <div class="tw"><table>
+    <thead><tr><th>价格 P</th><th>销量 Q</th><th>总收益 TR</th><th>边际收益 MR</th></tr></thead>
+    <tbody>
+      <tr><td>19</td><td>1</td><td>19</td><td>19</td></tr>
+      <tr><td>18</td><td>2</td><td>36</td><td>17</td></tr>
+      <tr><td>17</td><td>3</td><td>51</td><td>15</td></tr>
+      <tr><td>16</td><td>4</td><td>64</td><td>13</td></tr>
+    </tbody>
+  </table></div>
+  <p>第 4 件卖 16 元，但只带来 13 元新收入：另外 3 元赔在前 3 件各降价 1 元上。</p>
+
+  <h3>图 7　你来当垄断者</h3>
+  <p>拖动产量，找到利润最高的位置，再看社会为此付出了什么。</p>
+  <figure>
+    <svg id="g-mono" role="img" aria-label="垄断者在边际收益等于边际成本处定产量，在需求曲线上定价，产量低于竞争水平并产生无谓损失"></svg>
+    <div class="ctl"><label for="sM">产量 Q</label><input type="range" id="sM" min="1" max="16" step="0.1" value="7.5"></div>
+    <dl class="ro" id="ro-mono"></dl>
+    <p class="hint" id="hint-mono" aria-live="polite"></p>
+    <figcaption>绿色矩形是垄断利润，<span class="k-dwl">黄色三角</span>是无谓损失：那些消费者愿意付的钱高于生产成本、却没能成交的交易。示例：需求 P = 20 − Q，MC = 2 + 0.4Q，FC = 10。</figcaption>
+  </figure>
+  <ul>
+    <li><b>定价三步</b>：① MR = MC 定产量；② 回到<b>需求曲线</b>上读价格（不是在 MR 线上读）；③ 利润 = (P − AC) × Q。</li>
+    <li>垄断的结果是 P &gt; MC，产量比竞争时少，价格更高。</li>
+    <li><b>MR 与弹性</b>：MR = P(1 − 1/|Ed|)。|Ed| &gt; 1（富有弹性）时 MR &gt; 0，|Ed| &lt; 1 时 MR &lt; 0。所以垄断者只会在需求曲线<b>富有弹性</b>的那一段定价。</li>
+    <li><b>剩余怎么变</b>：从竞争变成垄断，消费者剩余缩小。缩小的一部分变成企业利润（收入转移），社会总量没变；另一部分谁都没得到，就是无谓损失。</li>
+  </ul>
+
+  <h3>四种市场结构</h3>
+  <div class="tw"><table>
+    <thead><tr><th>结构</th><th>卖者</th><th>定价权</th><th>例子</th></tr></thead>
+    <tbody>
+      <tr><td>完全竞争</td><td>很多，产品同质</td><td>没有</td><td>稻谷收购</td></tr>
+      <tr><td>垄断竞争</td><td>很多，产品有差异</td><td>很小</td><td>校门口奶茶店</td></tr>
+      <tr><td>寡头</td><td>少数几家</td><td>有，但受对手牵制</td><td>网约车平台</td></tr>
+      <tr><td>垄断</td><td>一家</td><td>很大</td><td>校园供电</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>根源一：规模经济</b>。回看图 4：LAC 最低点对应的产量如果只占市场一小块，就是完全竞争；占一大块是寡头；一家就能吃下整个市场是<b>自然垄断</b>。</li>
+    <li><b>根源二：进入壁垒</b>。法律限制（牌照、专利）、高进入成本、品牌和产品差异。</li>
+    <li>垄断地位本身不违法，滥用才违法。《反垄断法》（2022 年修正）第二十二条禁止滥用市场支配地位；第二十四条规定市场份额达到二分之一等情形只是"可以推定"具有支配地位。</li>
+    <li><b>垄断协议</b>：竞争者之间约定价格、限制产量等属于垄断协议，第十七条禁止；第二十一条规定行业协会不得组织本行业经营者从事垄断行为。</li>
+  </ul>
+  <div class="pre"><h3>下一章课前问题：第 10 章 寡头与垄断竞争</h3><ol><li>行业里只有几家大企业时，每家定价为什么都要先猜对手怎么反应？</li><li>几家企业联手抬价（卡特尔）明明更赚钱，为什么总是容易破裂？</li><li>校门口那么多奶茶店，各家都有点定价权，长期里为什么还是赚不到超额利润？</li><li>价格战对消费者一定是好事吗？</li></ol><p class="gn">这一组是按萨缪尔森第 19 版第 10 章的主题拟的，你文件夹里还没有这一章的 ppt，老师的侧重点可能不同。</p></div>
+</section>
+
+<section id="exam">
+  <h2>我认为的必考题型<small>14 类题，每类一套固定解法</small></h2>
+  <p>依据：14 类题全部来自你第 6–9 章的补充作业，老师出过的题最可能再考。作业原题的结果是我自己算的（计算部分用程序复核过），交之前请对照老师的参考答案。</p>
+  <article class="qc"><h3><span class="qn">题型 1</span>填表算 MP、AP，找三个关键点</h3><p class="src">来源：第 6 章补充作业第 3 题</p><p><b>题目长这样：</b>给一张 L 和 TP 的表，补全 MP、AP，问 MP 最大、AP 最大、MP = 0 各在哪里，再画图。</p><p><b>解题思路：</b></p><ol><li>MP = 本行 TP − 上一行 TP；AP = TP ÷ L。</li><li>找 MP 最大的那一行：TP 曲线在这里最陡（拐点）。</li><li>找 AP 最大的那一行，验证这里 MP = AP。</li><li>找 MP = 0 的那一行：TP 到顶。</li><li>画图时三条线都以 L 为横轴，标出上面三个点。</li></ol><p class="ex"><b>作业原题核对：</b>TP = 0, 12, 30, 54, 72, 84, 90, 90 → MP = 12, 18, 24, 18, 12, 6, 0；AP = 12, 15, 18, 18, 16.80, 15, 12.86。MP 最大在第 3 单位（24）；AP 最大 18，在 L = 3 和 4，第 4 单位 MP = 18 = AP；第 7 单位 MP = 0，TP 最大为 90。</p><p class="kp"><b>对应知识点：</b><a href="#ch6">第 6 章</a>图 1，边际量穿过平均量的最高点。</p></article>
+  <article class="qc"><h3><span class="qn">题型 2</span>判断规模报酬，区分规模报酬和规模经济</h3><p class="src">来源：第 6 章补充作业第 4 题</p><p><b>题目长这样：</b>给生产函数 Q = A·K<sup>α</sup>·L<sup>β</sup>，判断规模报酬类型并写推导；再问它和规模经济的区别。</p><p><b>解题思路：</b></p><ol><li>把 K、L 都乘以 t（t &gt; 1），代入函数。</li><li>把 t 提出来：F(tK, tL) = t<sup>α+β</sup>·Q。</li><li>α + β = 1 是不变，&gt; 1 是递增，&lt; 1 是递减。</li><li>概念题固定答法：规模报酬说的是<b>产出</b>（投入同比例增加，产量怎么变）；规模经济说的是<b>成本</b>（产量扩大，平均成本降不降）。</li><li>"量增价减"不能直接证明规模经济：价格下降可能来自技术进步、原料降价、需求或竞争变化，其他条件没有保持不变。</li></ol><p class="ex"><b>作业原题核对：</b>K<sup>0.5</sup>L<sup>0.5</sup>：t<sup>1</sup>·Q，规模报酬不变。K<sup>0.4</sup>L<sup>0.4</sup>：t<sup>0.8</sup>·Q，规模报酬递减。</p><p class="kp"><b>对应知识点：</b><a href="#ch6">第 6 章</a>规模报酬；<a href="#ch7">第 7 章</a>图 4。</p></article>
+  <article class="qc"><h3><span class="qn">题型 3</span>结合实例的简答：短期与长期、边际报酬递减</h3><p class="src">来源：第 6 章补充作业第 1、2 题</p><p><b>题目长这样：</b>给一个生活场景（食堂、共享单车），让你分出固定要素和可变要素，或解释为什么越加越不划算。</p><p><b>解题思路：</b></p><ol><li>先写定义：短期是有要素调不动，长期是所有要素都能调，分界不看时间。</li><li>列要素时按"能不能马上调"分：场地、灶台、档口数量是固定的；食材、临时工、营业时长是可变的。</li><li>解释边际报酬递减的固定句式：<b>其他要素不变</b>，只增加一种要素，它的边际产量最终会下降。一定要先点明"什么不变"。</li><li>问"会不会为负"：会，举一个新增投入反而妨碍原有产出的情形（单车多到堵住人行道）。</li><li>问"目标是什么"：不是 TP 最大也不是 AP 最大，而是利润最大，即多投一单位的收益等于它的成本。</li></ol><p class="ex"><b>作业原题核对：</b>这两题是开放题，没有唯一答案。评分看的是：有没有具体例子、有没有说明划分依据、有没有点明"其他投入不变"。</p><p class="kp"><b>对应知识点：</b><a href="#ch6">第 6 章</a>短期与长期、图 1 的三个阶段。</p></article>
+  <article class="qc"><h3><span class="qn">题型 4</span>填表算 AC、MC，找交点和"最优产量"</h3><p class="src">来源：第 7 章补充作业第 1 题</p><p><b>题目长这样：</b>给一张 Q 和 TC 的表，补全 AC、MC，描述两条线的关系，问最优产量。</p><p><b>解题思路：</b></p><ol><li>AC = TC ÷ Q；MC = 本行 TC − 上一行 TC。</li><li>逐行比较：MC &lt; AC 的区间 AC 在下降（规模经济）；MC &gt; AC 的区间 AC 在上升（规模不经济）。</li><li>交点就是 MC = AC 的那一行，也是 AC 最低的位置。</li><li>答"最优"时要说清意义：这是<b>平均成本最低</b>（生产效率最高）的产量，不等于利润最大的产量，后者还要看价格。</li></ol><p class="ex"><b>作业原题核对：</b>TC = 200, 300, 360, 400, 450, 540, 665, 840 → AC = 200, 150, 120, 100, 90, 90, 95, 105；MC = 100, 60, 40, 50, 90, 125, 175。Q = 6 时 MC = AC = 90，是交点和 AC 最低点。</p><p class="kp"><b>对应知识点：</b><a href="#ch7">第 7 章</a>图 2，MC 穿过 AC 最低点。</p></article>
+  <article class="qc"><h3><span class="qn">题型 5</span>几种厂房怎么选：长期成本是下包络</h3><p class="src">来源：第 7 章补充作业第 2 题</p><p><b>题目长这样：</b>给几种规模的固定成本和单位可变成本，问不同产量选哪个厂，画长期总成本曲线。</p><p><b>解题思路：</b></p><ol><li>每种厂房写成 TC = 固定成本 + 单位可变成本 × Q。</li><li>两两令 TC 相等，解出分界产量。</li><li>每个产量区间选成本最低的那条线，连起来就是长期总成本（下包络）。</li><li>问 LAC 的形状：单位可变成本不变时，LAC 只会下降，只有规模经济那一半。缺上升的一半，因为数据里没有管理变难这类规模不经济的因素。</li></ol><p class="ex"><b>作业原题核对：</b>小厂 80 + 100Q，中厂 150 + 80Q，大厂 300 + 60Q。Q = 5 选中厂（550），Q = 10 和 15 选大厂（900、1200）。分界点 Q = 3.5 和 7.5：3.5 以下小厂，3.5 到 7.5 中厂，7.5 以上大厂。</p><p class="kp"><b>对应知识点：</b><a href="#ch7">第 7 章</a>图 4，LAC 是 SAC 的包络线。</p></article>
+  <article class="qc"><h3><span class="qn">题型 6</span>成本函数、保本点、停业判断、沉没成本</h3><p class="src">来源：第 7 章补充作业第 3 题</p><p><b>题目长这样：</b>给固定成本、单位可变成本和售价，求成本函数、盈亏、保本产量；再给装修费和设备残值，问哪些是沉没成本；最后降价问还开不开。</p><p><b>解题思路：</b></p><ol><li>TC = FC + 单位可变成本 × q；AC = TC ÷ q；AVC = 单位可变成本。</li><li>盈亏：比较售价和 AC。</li><li>保本产量 = FC ÷（售价 − 单位可变成本）。</li><li>沉没成本只看<b>能不能收回</b>：收不回的才算。</li><li>短期停业标准只有一条：<b>P 与 AVC 比</b>。P &gt; AVC 就继续开，和 FC 多大无关。</li></ol><p class="ex"><b>作业原题核对：</b>TC = 340000 + 9q，AVC = 9。卖 8 万份 AC = 13.25，盈利 14 万；卖 4 万份 AC = 17.5，亏损 10 万。保本 340000 ÷ 6 ≈ 56667 份。装修 30 万全部沉没；设备 20 万里收不回的 12 万沉没，能卖的 8 万不算。售价降到 11 元仍高于 AVC 9 元，短期继续开。</p><p class="kp"><b>对应知识点：</b><a href="#ch7">第 7 章</a>三种成本；<a href="#ch8">第 8 章</a>图 5 停产点。</p></article>
+  <article class="qc"><h3><span class="qn">题型 7</span>会计利润与经济利润</h3><p class="src">来源：第 7 章补充作业第 4 题</p><p><b>题目长这样：</b>给收入、显性支出，以及自有资金、自己的时间、自有店面，求两种利润和"不亏"所需的收入。</p><p><b>解题思路：</b></p><ol><li>会计利润 = 收入 − 显性成本。</li><li>隐性成本逐项列：自有资金放弃的利息、自己放弃的工资、自有房产放弃的租金。</li><li>经济利润 = 会计利润 − 隐性成本。</li><li>"不亏"的收入 = 显性成本 + 隐性成本。</li><li>解释结果的固定句式：经济利润为负，说明这些资源用在别处能赚得更多。</li></ol><p class="ex"><b>作业原题核对：</b>会计利润 68 − 48 = 20 万。隐性成本 = 利息 0.45 + 工资 12.9441 + 租金 9.6 = 22.9941 万。经济利润 ≈ −2.99 万。收入至少 70.9941 万才不亏。口径问题：全国平均工资不是小王本人能拿到的工资；如果他实际能挣更多，隐性成本被低估，经济利润被高估。</p><p class="kp"><b>对应知识点：</b><a href="#ch7">第 7 章</a>经济利润与机会成本。</p></article>
+  <article class="qc"><h3><span class="qn">题型 8</span>竞争企业短期：均衡产量、利润、停产点、供给函数</h3><p class="src">来源：第 8 章补充作业第 1 题</p><p><b>题目长这样：</b>给短期总成本 STC(q) 和市场价 P，求 SMC、AVC、均衡产量和利润、停产价格，写出分段的供给函数。</p><p><b>解题思路：</b></p><ol><li>STC 里不含 q 的常数项就是 FC。SMC = STC 对 q 求导；AVC =（STC − FC）÷ q。</li><li>令 <b>P = SMC</b> 解出 q。两个根时取较大的那个（MC 上升段）。</li><li>利润 = P·q − STC(q)，或者（P − AC）× q。</li><li>停产价 = AVC 的最小值：对 AVC 求导令其为 0，求出 q，再代回 AVC。</li><li>供给函数分两段：P ≥ 停产价时，由 P = SMC 反解出 q；P &lt; 停产价时，q = 0。</li><li>"为什么比 AVC 不比 AC"的固定答法：FC 停不停产都要付，只要 P &gt; AVC，继续生产就能多收回一部分 FC，亏得比停产少。</li></ol><p class="ex"><b>作业原题核对：</b>STC = 0.1q³ − 2q² + 15q + 10。SMC = 0.3q² − 4q + 15，AVC = 0.1q² − 2q + 15。P = 55 时 q = 20，AC = 15.5，利润 = 790。AVC 在 q = 10 处最低，为 5，所以 P &lt; 5 停产。供给函数：P ≥ 5 时 q = [4 + √(1.2P − 2)] ÷ 0.6；P &lt; 5 时 q = 0。</p><p class="kp"><b>对应知识点：</b><a href="#ch8">第 8 章</a>图 5。</p></article>
+  <article class="qc"><h3><span class="qn">题型 9</span>长期均衡与厂商数量</h3><p class="src">来源：第 8 章补充作业第 2 题</p><p><b>题目长这样：</b>给单个厂商的 LTC(q) 和市场需求，求某个价格下的产量和利润，再求长期均衡价格、单个厂商产量和厂商数量。</p><p><b>解题思路：</b></p><ol><li>给定价格时：令 P = LMC 解出 q，利润 =（P − LAC）× q。</li><li>长期均衡：LAC = LTC ÷ q，求导令其为 0，得到最低点的 q 和最低 LAC。</li><li>长期均衡价格 <b>P = 最低 LAC</b>，单个厂商产量就是最低点的 q。</li><li>把 P 代入市场需求得行业产量 Q，厂商数 = Q ÷ q。</li><li>"利润从正变零"的固定答法：有超额利润，新厂商进入，行业供给右移，价格下降，直到 P = 最低 LAC、利润为零。对应图 6 的三步。</li></ol><p class="ex"><b>作业原题核对：</b>LTC = q³ − 12q² + 40q。P = 100 时 q = 10，LAC = 20，利润 = 800。LAC = q² − 12q + 40，q = 6 时最低为 4，所以长期 P = 4、q = 6。需求 Q = 660 − 15 × 4 = 600，厂商数 = 600 ÷ 6 = 100 家。</p><p class="kp"><b>对应知识点：</b><a href="#ch8">第 8 章</a>图 6，长期零利润。</p></article>
+  <article class="qc"><h3><span class="qn">题型 10</span>市场的短期与长期均衡，判断行业类型</h3><p class="src">来源：第 8 章补充作业第 3 题</p><p><b>题目长这样：</b>给市场需求和短期供给，以及单个企业 LAC 最低点的价格和产量，判断是否处于长期均衡、求厂商数量、判断行业是成本不变还是递增。</p><p><b>解题思路：</b></p><ol><li>短期均衡：令 D = SS，解出 P 和 Q。</li><li>判断长期均衡：短期均衡价格是否等于 LAC 最低点的价格。相等就是长期均衡。</li><li>厂商数 = 行业产量 Q ÷ 单个企业在 LAC 最低点的产量。</li><li>判断行业类型：需求增加后长期均衡价格不变是<b>成本不变</b>（长期供给曲线水平）；价格上升是<b>成本递增</b>；下降是<b>成本递减</b>。</li><li>新进入企业数 = 新厂商数 − 原厂商数。</li></ol><p class="ex"><b>作业原题核对：</b>原来：6300 − 400P = 3000 + 150P，P = 6，Q = 3900，等于 LAC 最低点价格 6，处于长期均衡，厂商 78 家。变化后：8000 − 400P = 4700 + 150P，P = 6，Q = 5600，仍是长期均衡，厂商 112 家。价格没变，所以是成本不变行业。新进入 112 − 78 = 34 家。</p><p class="kp"><b>对应知识点：</b><a href="#ch8">第 8 章</a>图 6 和长期供给曲线。</p></article>
+  <article class="qc"><h3><span class="qn">题型 11</span>垄断者利润最大化，用弹性验算 MR</h3><p class="src">来源：第 9 章补充作业第 1 题；第 8 章补充作业第 4 题</p><p><b>题目长这样：</b>给需求函数和成本函数（有时给 AC），求利润最大的产量、价格、利润；比较 P 和 MC；用弹性验算 MR；有时加一问"每单位征税后会怎样"。</p><p><b>解题思路：</b></p><ol><li>TR = P(Q) × Q，求导得 MR。线性需求 P = a − bQ 时，<b>MR = a − 2bQ</b>。只给 AC 时，先算 TC = AC × Q，再求 MC。</li><li>令 <b>MR = MC</b> 解出 Q。</li><li>把 Q 代回<b>需求函数</b>得 P（不是代进 MR）。</li><li>利润 = TR − TC。</li><li>比较：P &gt; MC，因为需求向下倾斜，MR &lt; P，而 MR = MC。</li><li>弹性：|Ed| = |dQ/dP| × P/Q，再验算 MR = P(1 − 1/|Ed|)。</li><li>每单位征税 t：MC 整体抬高 t，重新令 MR = MC + t 即可。</li><li>"专利到期变成完全竞争"：令 P = MC（需求与 MC 的交点）。</li></ol><p class="ex"><b>作业原题核对：</b>第 9 章第 1 题：P = 100 − 2Q，TC = Q² + 10Q + 100。MR = 100 − 4Q，MC = 2Q + 10，Q* = 15，P* = 70，利润 = 575，此时 MC = 40 &lt; 70。|Ed| = 0.5 × 70 ÷ 15 = 7/3，MR = 70 × (1 − 3/7) = 40，与 100 − 4 × 15 = 40 一致。竞争时 P = MC：Q = 22.5，P = 55。<br>第 8 章第 4 题：P = 100 − Q，AC = 120/Q + 2，所以 TC = 120 + 2Q，MC = 2。Q = 49，P = 51，利润 = 2281。征税 8 元后 MC = 10，Q = 45，P = 55，利润 = 1905：价格只涨了 4 元，税负一半转嫁给消费者。P = 51 远大于 MC = 2，说明企业有定价权，产量低于有效率水平。</p><p class="kp"><b>对应知识点：</b><a href="#ch9">第 9 章</a>图 7；MR 与弹性的关系。</p></article>
+  <article class="qc"><h3><span class="qn">题型 12</span>垄断的无谓损失：三块面积</h3><p class="src">来源：第 9 章补充作业第 2 题</p><p><b>题目长这样：</b>给需求函数和常数 MC，求垄断和完全竞争下的产量价格，算消费者剩余、转移给企业的剩余、无谓损失，并画在一张图上。</p><p><b>解题思路：</b></p><ol><li>垄断：MR = MC 得 Qₘ，代回需求得 Pₘ。</li><li>竞争：P = MC 得 Q_c 和 P_c。</li><li>垄断下的<b>消费者剩余</b> = ½ × Qₘ ×（需求截距 − Pₘ），是 Pₘ 以上、需求线以下的三角形。</li><li><b>转移给企业的部分</b> =（Pₘ − MC）× Qₘ，是 Pₘ 和 MC 之间的矩形。常数 MC 且无固定成本时，它就是垄断利润。</li><li><b>无谓损失</b> = ½ ×（Q_c − Qₘ）×（Pₘ − MC），是矩形右边的三角形。</li><li>验算：竞争总剩余 − 垄断总剩余 = 无谓损失。</li><li>"转移不算损失"的固定答法：转移只是从消费者手里换到企业手里，社会总量没变；无谓损失是本来对双方都有利却没成交的交易，谁都没得到。</li></ol><p class="ex"><b>作业原题核对：</b>P = 120 − Q，MC = 20。Qₘ = 50，Pₘ = 70，利润 2500。Q_c = 100，P_c = 20。消费者剩余 1250，转移 2500，无谓损失 1250。竞争总剩余 5000，垄断总剩余 1250 + 2500 = 3750，差额 1250，与无谓损失一致。</p><p class="kp"><b>对应知识点：</b><a href="#ch9">第 9 章</a>图 7 的黄色三角；<a href="#ch8">第 8 章</a>总剩余。</p></article>
+  <article class="qc"><h3><span class="qn">题型 13</span>判断题：垄断的常见误区</h3><p class="src">来源：第 9 章补充作业第 3 题</p><p><b>题目长这样：</b>给一句论断，判断对错并说明理由。只写对错不给分。</p><p><b>解题思路：</b></p><ol><li>固定答法：先写"对/错"，再写一句依据的原理，最后补一句反例或公式。</li><li>常考的误区和依据：<ul><li>"垄断可以随意定价、利润无上限"：<b>错</b>。价格受需求曲线约束，定价越高卖得越少；利润在 MR = MC 处有最大值；需求不足时（P &lt; AC）也会亏损。</li><li>"MR 为负时价格也为负"：<b>错</b>。MR &lt; P，需求缺乏弹性的那一段 MR 为负，但价格仍为正。</li><li>"垄断定价一定在富有弹性段"：<b>对</b>（MC &gt; 0 时）。MR = MC &gt; 0，由 MR = P(1 − 1/|Ed|) 得 |Ed| &gt; 1。</li><li>"市场份额高就违反《反垄断法》"：<b>错</b>。法律禁止的是滥用市场支配地位（第二十二条），份额高只是推定有支配地位的依据（第二十四条），不等于违法。</li><li>"已投入的生产线费用要计入今年是否生产的决策"：<b>错</b>。那是沉没成本，短期决策只比 P 和 AVC。</li></ul></li></ol><p class="ex"><b>作业原题核对：</b>上面五句就是作业原题的五个论断。第 4 句引用的是 2022 年修正后的《反垄断法》条文编号。</p><p class="kp"><b>对应知识点：</b><a href="#ch9">第 9 章</a>；<a href="#ch7">第 7 章</a>沉没成本；<a href="#ch8">第 8 章</a>停产点。</p></article>
+  <article class="qc"><h3><span class="qn">题型 14</span>案例分析：市场结构判断与反垄断</h3><p class="src">来源：第 9 章补充作业第 4 题</p><p><b>题目长这样：</b>给价格战、行业协会、平台约谈等新闻材料，让你判断市场结构，解释为什么违反《反垄断法》，再找一个身边的例子。</p><p><b>解题思路：</b></p><ol><li><b>判断市场结构</b>，按四条标准逐条写：卖者数量、产品差异、进入难易、定价能力，最后下结论。外卖平台：卖者少（主要几家）、服务有一定差异、进入壁垒高（网络效应、补贴需要巨额资本）、有定价能力但受对手牵制，所以是<b>寡头</b>。</li><li><b>行业协会组织企业约定"不以非正常价格竞争"</b>：本质是竞争者之间就价格达成协议，属于第十七条禁止的"固定或者变更商品价格"的横向垄断协议；而第二十一条规定"行业协会不得组织本行业的经营者从事本章禁止的垄断行为"。</li><li><b>"不许乱降价"和"不许乱补贴"不矛盾</b>：前者针对的是企业串通、限制价格竞争；后者针对的是不正当竞争、扰乱秩序的补贴行为。两次监管的目标都是维护公平竞争，管的是竞争方式，不是价格高低本身。</li><li><b>找身边的例子</b>：先划清市场边界（哪里、卖什么、卖给谁），再说进入壁垒（场地、许可、规模、合同），最后引一条带年份和来源的数据。</li></ol><p class="ex"><b>作业原题核对：</b>这是开放题，没有唯一答案。评分点：四条标准是否逐条对应、法条是否写明条号（第十七条、第二十一条，2022 年修正版）、两次监管的区别是否讲清、身边例子的市场边界是否清楚。</p><p class="kp"><b>对应知识点：</b><a href="#ch9">第 9 章</a>四种市场结构表与进入壁垒。</p></article>
+</section>
+
+<section id="must">
+  <h2>考前必背 5 句</h2>
+  <div class="must"><ol>
+    <li>边际量穿过平均量的极值点：MP 穿 AP 最高点，MC 穿 AVC、AC 最低点。</li>
+    <li>决策看机会成本，不看沉没成本。</li>
+    <li>所有企业都按 MR = MC 生产；完全竞争下 P = MR，垄断下 P &gt; MR。</li>
+    <li>短期 P 低于 AVC 最低点才停产；长期完全竞争的经济利润为零。</li>
+    <li>竞争有效率是因为 P = MC，垄断有无谓损失是因为 P &gt; MC。</li>
+  </ol></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+function ro(id,rows){$(id).innerHTML=rows.map(r=>'<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join('')}
+
+function chart(id,o){
+  const W=o.W||640,H=o.H||340,m={l:40,r:22,t:26,b:34};
+  const pw=W-m.l-m.r,ph=H-m.t-m.b;let s='';
+  const n=v=>v.toFixed(1);
+  const X=x=>m.l+(x-o.x0)/(o.x1-o.x0)*pw,Y=y=>m.t+ph-(y-o.y0)/(o.y1-o.y0)*ph;
+  const c={
+    axes(xt,yt,xl,yl){
+      yt.forEach(v=>{if(v!==0)s+='<line class="grid" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+n(Y(v))+'" y2="'+n(Y(v))+'"/>';
+        s+='<text x="'+(m.l-6)+'" y="'+n(Y(v)+4)+'" text-anchor="end">'+v+'</text>'});
+      const y0=Y(Math.max(0,o.y0));
+      s+='<line class="ax" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+n(y0)+'" y2="'+n(y0)+'"/><line class="ax" x1="'+m.l+'" x2="'+m.l+'" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
+      xt.forEach(v=>{s+='<text x="'+n(X(v))+'" y="'+(H-m.b+16)+'" text-anchor="middle">'+v+'</text>'});
+      s+='<text x="'+(W-m.r)+'" y="'+(H-3)+'" text-anchor="end">'+xl+'</text><text x="4" y="13">'+yl+'</text>';
+    },
+    curve(f,a,b,cls){let d='',pen=false;
+      for(let i=0;i<=160;i++){const x=a+(b-a)*i/160,y=f(x);
+        if(!isFinite(y)||y>o.y1||y<o.y0){pen=false;continue}
+        d+=(pen?'L':'M')+n(X(x))+' '+n(Y(y));pen=true}
+      s+='<path class="cv '+cls+'" d="'+d+'"/>'},
+    line(x1,y1,x2,y2,cls){s+='<line class="'+cls+'" x1="'+n(X(x1))+'" y1="'+n(Y(y1))+'" x2="'+n(X(x2))+'" y2="'+n(Y(y2))+'"/>'},
+    dot(x,y,cls){s+='<circle class="'+cls+'" r="4.5" cx="'+n(X(x))+'" cy="'+n(Y(y))+'"/>'},
+    text(x,y,t,cls,anchor,dx,dy){s+='<text class="'+(cls||'')+'" text-anchor="'+(anchor||'start')+'" x="'+n(X(x)+(dx||0))+'" y="'+n(Y(y)+(dy||0))+'">'+t+'</text>'},
+    poly(pts,cls){s+='<polygon class="'+cls+'" points="'+pts.map(p=>n(X(p[0]))+','+n(Y(p[1]))).join(' ')+'"/>'},
+    done(){const el=$(id);el.setAttribute('viewBox','0 0 '+W+' '+H);el.innerHTML=s}
+  };
+  return c;
+}
+
+/* ---------- 图1 生产 ---------- */
+const TP=L=>21*L+9*L*L-L*L*L,MP=L=>21+18*L-3*L*L,AP=L=>21+9*L-L*L;
+function drawProd(){
+  const L=+$('sL').value;
+  let c=chart('g-tp',{x0:0,x1:8.4,y0:0,y1:270,H:270});
+  c.axes([0,2,4,6,8],[0,100,200],'劳动 L','总产量 TP');
+  c.line(4.5,0,4.5,270,'dash');c.line(7,0,7,270,'dash');
+  c.text(2.25,262,'① AP 上升','', 'middle',0,0);c.text(5.75,262,'② 合理区间','','middle');c.text(7.7,262,'③ TP 下降','','middle');
+  c.curve(TP,0,8.4,'s-ac');c.text(8.38,TP(8.4),'TP','f-ac b','end',0,-8);
+  c.line(0,0,L,TP(L),'cv thin s-avc');
+  const dx=Math.min(0.9,L);
+  c.line(L-dx,TP(L)-dx*MP(L),L+0.9,Math.min(268,TP(L)+0.9*MP(L)),'cv thin s-mc');
+  c.dot(L,TP(L),'f-ac');c.done();
+  c=chart('g-mp',{x0:0,x1:8.4,y0:-30,y1:55,H:250});
+  c.axes([0,2,4,6,8],[-20,0,20,40],'劳动 L','MP、AP');
+  c.line(4.5,-30,4.5,55,'dash');c.line(7,-30,7,55,'dash');
+  c.curve(MP,0,8.4,'s-mc');c.curve(AP,0,8.4,'s-avc');
+  c.text(7.55,MP(7.55),'MP','f-mc b','start',6,4);c.text(8.38,AP(8.4),'AP','f-avc b','end',0,-8);
+  c.line(L,-30,L,55,'dash');
+  c.dot(4.5,AP(4.5),'f-ink');c.dot(7,0,'f-ink');
+  c.dot(L,MP(L),'f-mc');c.dot(L,AP(L),'f-avc');c.done();
+  ro('ro-prod',[['劳动 L',f1(L)],['总产量 TP',f1(TP(L))],['平均产量 AP',f1(AP(L))],['边际产量 MP',f1(MP(L))]]);
+  let h;
+  if(L<3)h='MP 还在上升：分工配合的好处正在释放，TP 加速增长。';
+  else if(L<4.45)h='MP 已经开始递减（L = 3 时最高），但仍然高于 AP，所以 AP 还在被拉高。';
+  else if(L<=4.55)h='MP = AP：平均产量到了最高点，两条斜线重合。';
+  else if(L<6.95)h='MP 低于 AP，AP 开始下降；但 MP 仍为正，TP 还在涨。理性企业停在这个区间。';
+  else if(L<=7.05)h='MP = 0：总产量到顶。';
+  else h='MP 为负：再加人，总产量反而减少。';
+  $('hint-prod').textContent=h;
+}
+
+/* ---------- 成本函数（图2、5、6共用） ---------- */
+const FC=40,VC=q=>0.1*q*q*q-1.5*q*q+10*q,MC=q=>0.3*q*q-3*q+10,AVC=q=>0.1*q*q-1.5*q+10,AC=q=>AVC(q)+FC/q;
+const qV=7.5,pV=AVC(qV);
+let lo=8,hi=12;for(let i=0;i<50;i++){const mid=(lo+hi)/2;(MC(mid)-AC(mid)>0)?hi=mid:lo=mid}
+const qA=(lo+hi)/2,pA=AC(qA);
+function costBase(c,afc){
+  c.axes([0,2,4,6,8,10,12,14],[0,5,10,15,20],'产量 q','元 / 件');
+  if(afc){c.curve(q=>FC/q,0.3,13.6,'thin s-afc');c.text(13.7,FC/13.6,'AFC','f-afc b','start',0,4)}
+  c.curve(AVC,0.05,13.6,'s-avc');c.curve(AC,0.3,13.6,'s-ac');c.curve(MC,0.05,13.6,'s-mc');
+  c.text(13.7,AC(13.6),'AC','f-ac b','start',0,4);c.text(13.7,AVC(13.6),'AVC','f-avc b','start',0,4);
+  c.text(12.6,19.2,'MC','f-mc b','start',6,4);
+}
+function drawCost(){
+  const q=+$('sQ').value;
+  const c=chart('g-cost',{x0:0,x1:14.8,y0:0,y1:20});
+  costBase(c,true);
+  c.line(q,0,q,20,'dash');
+  c.dot(qV,pV,'f-ink');c.dot(qA,pA,'f-ink');
+  c.dot(q,MC(q),'f-mc');c.dot(q,AC(q)>20?20:AC(q),'f-ac');c.dot(q,AVC(q),'f-avc');c.done();
+  ro('ro-cost',[['FC 固定成本',FC],['VC 可变成本',f1(VC(q))],['TC 总成本',f1(FC+VC(q))],['AFC 平均固定',f1(FC/q)],['AVC 平均可变',f1(AVC(q))],['AC 平均成本',f1(AC(q))],['MC 边际成本',f1(MC(q))]]);
+  let h;
+  if(q<qV-0.05)h='MC 低于 AVC，也低于 AC：两条平均线都在下降。';
+  else if(q<=qV+0.05)h='MC = AVC：平均可变成本到了最低点（q = 7.5）。';
+  else if(q<qA-0.05)h='MC 已经高于 AVC（AVC 上升），但仍低于 AC（AC 还在降，因为 AFC 还在被摊薄）。';
+  else if(q<=qA+0.05)h='MC = AC：平均成本到了最低点（q ≈ '+f1(qA)+'，AC ≈ '+f1(pA)+'）。';
+  else h='MC 高于 AC：平均成本被拉高。';
+  $('hint-cost').textContent=h;
+}
+
+/* ---------- 图3 等产量线 ---------- */
+function drawIso(){
+  const w=+$('sW').value,C=20*Math.sqrt(w),L=10/Math.sqrt(w),K=10*Math.sqrt(w);
+  const c=chart('g-iso',{x0:0,x1:30,y0:0,y1:30});
+  c.axes([0,10,20,30],[0,10,20,30],'劳动 L','资本 K');
+  c.curve(x=>100/x,3.34,30,'s-ac');c.text(29.5,100/30,'Q = 10','f-ac b','end',0,-8);
+  c.curve(x=>0.7*C-w*x,0,30,'dash');c.curve(x=>1.3*C-w*x,0,30,'dash');
+  c.curve(x=>C-w*x,0,30,'s-mc');
+  c.dot(L,K,'f-ink');
+  c.text(L,K,'最省钱的组合','b','start',10,-8);
+  c.done();
+  ro('ro-iso',[['劳动 L*',f1(L)],['资本 K*',f1(K)],['最低成本',f1(C)],['每元劳动的边际产量 MP_L / w',(0.5/Math.sqrt(w)).toFixed(2)],['每元资本的边际产量 MP_K / r',(0.5/Math.sqrt(w)).toFixed(2)]]);
+  $('hint-iso').textContent=w>1.05?'劳动相对变贵了（w/r = '+w.toFixed(1)+'，起点是 1）：等成本线变陡，切点往左上移，少用人、多用机器。':(w<0.95?'劳动相对变便宜了（w/r = '+w.toFixed(1)+'，起点是 1）：等成本线变平，切点往右下移，多用人、少用机器。':'起点 w/r = 1：这个示例函数对劳动和资本对称，所以各用 10 单位。往两边拖，看相对价格变化后切点怎么移。');
+}
+
+/* ---------- 图4 LAC ---------- */
+function drawLAC(){
+  const LAC=q=>0.006*(q-50)*(q-50)+10;
+  const c=chart('g-lac',{x0:0,x1:100,y0:0,y1:30,H:300});
+  c.axes([0,25,50,75,100],[0,10,20,30],'产量 q','平均成本');
+  [15,32.5,50,67.5,85].forEach(k=>{const a=LAC(k),sl=0.012*(k-50);
+    c.curve(q=>a+sl*(q-k)+0.03*(q-k)*(q-k),Math.max(1,k-24),Math.min(99,k+24),'thin s-ac faded')});
+  c.curve(LAC,3,97,'s-mc');c.text(97,LAC(97),'LAC','f-mc b','end',-6,-8);
+  c.dot(50,10,'f-ink');c.text(50,10,'最低点','b','middle',0,18);
+  c.text(22,4,'← 规模经济','','middle');c.text(78,4,'规模不经济 →','','middle');
+  c.done();
+}
+
+/* ---------- 图5、6 竞争企业 ---------- */
+function firm(id,P,o){
+  const c=chart(id,Object.assign({x0:0,x1:14.8,y0:0,y1:20},o||{}));
+  costBase(c,false);
+  c.curve(MC,qV,12.64,'bold s-mc');
+  const q=P>=pV?(3+Math.sqrt(9-1.2*(10-P)))/0.6:0;
+  if(q>0){
+    c.poly([[0,P],[q,P],[q,AC(q)],[0,AC(q)]],P>=AC(q)?'a-good':'a-bad');
+    c.line(q,0,q,Math.max(P,AC(q)),'dash');
+  }
+  c.line(0,P,14.2,P,'cv thin s-ink');
+  c.text(0.2,P,'P = MR = '+f1(P),'f-ink b','start',0,-6);
+  c.dot(qV,pV,'f-ink');c.dot(qA,pA,'f-ink');
+  if(q>0)c.dot(q,P,'f-mc');
+  c.done();
+  return q;
+}
+function drawFirm(){
+  const P=+$('sP').value,q=firm('g-firm',P);
+  const TR=P*q,TCv=q>0?FC+VC(q):FC,pi=TR-TCv;
+  ro('ro-firm',[['价格 P',f1(P)],['产量 q*',f1(q)],['AC 平均成本',q>0?f1(AC(q)):'—'],['TR 总收益',f1(TR)],['TC 总成本',f1(TCv)],['利润',f1(pi)]]);
+  let h;
+  if(P>pA+0.05)h='<span class="pill good">盈利</span>P 高于 AC 最低点（'+f1(pA)+'）。在 P = MC 处生产，每件净赚 P − AC。';
+  else if(P>=pA-0.05)h='<span class="pill mid">零利润</span>P 刚好等于 AC 最低点（'+f1(pA)+'），收支相抵。这也是长期均衡的位置。';
+  else if(P>=pV)h='<span class="pill bad">亏损但继续生产</span>P 低于 AC 但高于 AVC 最低点（'+f1(pV)+'）。现在亏 '+f1(-pi)+'，停产则要亏掉全部固定成本 40。';
+  else h='<span class="pill bad">停产</span>P 低于 AVC 最低点（'+f1(pV)+'），连食材人工都收不回。关门只亏固定成本 40。';
+  $('hint-firm').innerHTML=h;
+}
+let step=0;
+function drawLR(){
+  const up=step===1?1.5:0,P=pA+up;
+  const D1=Q=>pA+8-0.2*Q,D2=Q=>pA+11.5-0.2*Q,S1=Q=>pA-6+0.15*Q,S2=Q=>pA-6+0.15*(Q-17.5);
+  const c=chart('g-mkt',{x0:0,x1:84,y0:0,y1:20,W:400,H:320});
+  c.axes([0,20,40,60,80],[0,5,10,15,20],'行业产量 Q','价格 P');
+  c.curve(D1,0,80,'s-ac'+(step>0?' faded':''));c.text(78,D1(78),'D₁','f-ac b','start',2,-6);
+  if(step>0){c.curve(D2,0,80,'s-ac');c.text(78,D2(78),'D₂','f-ac b','start',2,-6)}
+  c.curve(S1,0,80,'s-mc'+(step>1?' faded':''));c.text(66,S1(66),'S₁','f-mc b','end',-6,-4);
+  if(step>1){c.curve(S2,0,80,'s-mc');c.text(80,S2(80),'S₂','f-mc b','end',0,14)}
+  const Q=[40,50,57.5][step];
+  c.line(0,P,Q,P,'dash');c.line(Q,0,Q,P,'dash');c.dot(Q,P,'f-ink');
+  c.text(1,P,'P = '+f1(P),'f-ink b','start',0,-6);
+  c.done();
+  firm('g-lr',P,{W:400,H:320});
+  $('hint-lr').textContent=[
+    '起点就是长期均衡：价格等于最低 AC（'+f1(pA)+'），每家企业的经济利润为零，没人想进也没人想走。',
+    '需求从 D₁ 增加到 D₂，价格涨到 '+f1(P)+'。每家企业沿着 MC 多生产一些，出现绿色的经济利润。',
+    '利润吸引新企业进入，供给从 S₁ 右移到 S₂，价格跌回 '+f1(pA)+'，利润再次归零。行业产量从 40 增加到 57.5，靠的是企业数量变多。'
+  ][step];
+  [0,1,2].forEach(i=>$('st'+i).setAttribute('aria-pressed',String(i===step)));
+}
+
+/* ---------- 图7 垄断 ---------- */
+function drawMono(){
+  const Q=+$('sM').value;
+  const D=q=>20-q,MR=q=>20-2*q,mc=q=>2+0.4*q,ac=q=>10/q+2+0.2*q;
+  const Qc=18/1.4,Pc=D(Qc),P=D(Q);
+  const c=chart('g-mono',{x0:0,x1:21.5,y0:0,y1:22,H:360});
+  c.axes([0,5,10,15,20],[0,5,10,15,20],'产量 Q','元');
+  c.poly([[0,P],[Q,P],[Q,ac(Q)],[0,ac(Q)]],P>=ac(Q)?'a-good':'a-bad');
+  c.poly([[Q,P],[Qc,Pc],[Q,mc(Q)]],'a-dwl');
+  c.curve(D,0,20,'s-ac');c.curve(MR,0,10,'s-mr');c.curve(mc,0,20,'s-mc');c.curve(ac,0.6,20,'thin s-avc');
+  c.text(17.6,D(17.6),'D（需求）','f-ac b','start',6,-4);c.text(8.9,MR(8.9),'MR','f-mr b','start',8,2);
+  c.text(20.1,mc(20),'MC','f-mc b','start',0,-2);c.text(20.1,ac(20),'AC','f-avc b','start',0,10);
+  c.line(Q,0,Q,P,'dash');c.line(0,P,Q,P,'dash');
+  c.dot(7.5,5,'f-mr');c.text(7.5,5,'MR = MC','b','end',-8,14);
+  c.dot(Qc,Pc,'f-ink');c.text(Qc,Pc,'竞争均衡 P = MC','b','middle',0,24);
+  c.dot(Q,P,'f-ac');c.text(Q,P,'P = '+f1(P),'f-ink b','start',8,-8);
+  c.done();
+  const pi=P*Q-(10+2*Q+0.2*Q*Q),dwl=0.5*Math.abs(P-mc(Q))*Math.abs(Qc-Q);
+  ro('ro-mono',[['产量 Q',f1(Q)],['价格 P',f1(P)],['MR 边际收益',f1(MR(Q))],['MC 边际成本',f1(mc(Q))],['利润',f1(pi)],['无谓损失',f1(dwl)]]);
+  let h;
+  if(Q<7.45)h='MR 大于 MC：再多卖一件，新增收入比新增成本多，利润还能涨。继续往右拖。';
+  else if(Q<=7.55)h='MR = MC：利润最大（57.5）。产量 7.5，价格 12.5，远高于边际成本 5。竞争市场会生产 '+f1(Qc)+' 件、卖 '+f1(Pc)+' 元。';
+  else if(Q<Qc-0.05)h='MR 小于 MC：最后几件带来的收入抵不上成本，利润在下降。但对社会来说产量更接近竞争水平，黄色三角在缩小。';
+  else if(Q<=Qc+0.05)h='这里是竞争均衡 P = MC：无谓损失为零，总剩余最大，但垄断者不会自愿走到这里。';
+  else h='产量超过了竞争水平：最后几件的成本高于消费者愿付的价格，同样造成浪费。';
+  $('hint-mono').textContent=h;
+}
+
+drawProd();drawCost();drawIso();drawLAC();drawFirm();drawLR();drawMono();
+$('sL').addEventListener('input',drawProd);$('sQ').addEventListener('input',drawCost);
+$('sW').addEventListener('input',drawIso);$('sP').addEventListener('input',drawFirm);
+$('sM').addEventListener('input',drawMono);
+[0,1,2].forEach(i=>$('st'+i).addEventListener('click',()=>{step=i;drawLR()}));
+</script>
+</body>
+</html>
