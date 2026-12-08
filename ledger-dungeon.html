@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledger Dungeon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful arcade, but the questions stay exam-real
+   IDEA a dungeon crawl where every monster is an exam question; wrong answers come back until beaten
+   PICTURE dark stone room, a monster card with an HP bar, the hero's hearts and combo counter in the HUD
+   COLOUR night-indigo stone, gold for score/combo, red for damage, mint for hits
+   TYPE Press Start 2P for game chrome only; Inter for questions and explanations; JetBrains Mono for numbers
+   LAYOUT HUD bar on top, monster card, answer buttons, feedback panel; phone stacks the same */
+:root{--bg:#120f24;--stone:#1d1838;--stone2:#2a2350;--line:#3d3570;--ink:#efeafe;--mute:#a69fcc;--gold:#ffc83d;--red:#ff5c6c;--mint:#3ee8a8;--blue:#7d9bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at top,#231c48,var(--bg) 60%) fixed;color:var(--ink);font:17px/1.6 Inter,"PingFang SC",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:.02em}
+.wrap{max-width:820px;margin:0 auto;padding:18px max(4vw,14px) 60px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1{font:400 clamp(20px,4.5vw,30px)/1.3 "Press Start 2P",monospace;color:var(--gold);text-shadow:3px 3px 0 #5a2fd0;margin:10px 0 6px;text-align:center}
+.sub{text-align:center;color:var(--mute);margin:0 0 22px}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.pill{background:var(--stone);border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px}
+.pill b{color:var(--gold)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.room{background:var(--stone);border:2px solid var(--line);border-radius:14px;padding:16px;text-align:left;transition:transform .12s,border-color .12s}
+.room:hover{transform:translateY(-3px);border-color:var(--gold)}
+.room .ic{font-size:32px}
+.room h3{margin:6px 0 2px;font:400 13px/1.5 "Press Start 2P",monospace;color:var(--gold)}
+.room p{margin:0;color:var(--mute);font-size:14px}
+.room .best{margin-top:8px;font-size:13px;color:var(--mint)}
+.room.dis{opacity:.45;pointer-events:none}
+.how{margin-top:22px;background:var(--stone);border:2px dashed var(--line);border-radius:14px;padding:12px 18px;color:var(--mute);font-size:14.5px}
+.how b{color:var(--ink)}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--stone);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.hearts{font-size:22px;letter-spacing:2px}
+.hud .px{font-size:12px}
+.combo{color:var(--gold)}
+.prog{height:8px;background:var(--stone2);border-radius:4px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .3s}
+.mon{background:var(--stone);border:2px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.mon.boss{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,92,108,.18)}
+.mtop{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.face{font-size:46px;line-height:1;flex:none}
+.mname{font:400 11px/1.6 "Press Start 2P",monospace;color:var(--red)}
+.hp{height:10px;width:100%;background:#3a1630;border-radius:5px;overflow:hidden;margin-top:6px}
+.hp i{display:block;height:100%;width:100%;background:var(--red);transition:width .35s}
+.tag{display:inline-block;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:0 7px;margin-left:6px}
+.q{font-size:18px;font-weight:600;margin:4px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--stone2);border:2px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px;transition:border-color .1s,transform .1s}
+.opt:hover:not(:disabled){border-color:var(--blue);transform:translateX(3px)}
+.opt .k{font:400 11px/2 "Press Start 2P",monospace;color:var(--gold);flex:none}
+.opt.right{border-color:var(--mint);background:#123c35}
+.opt.wrong{border-color:var(--red);background:#3e1626}
+.opt:disabled{cursor:default}
+.numrow{display:flex;gap:10px;flex-wrap:wrap}
+.numrow input{flex:1 1 200px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--stone2);color:var(--ink);font:500 20px "JetBrains Mono",monospace;padding:0 14px}
+.btn{height:52px;padding:0 20px;border-radius:12px;border:none;background:var(--gold);color:#1a1300;font:400 12px "Press Start 2P",monospace;box-shadow:0 4px 0 #a37300}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a37300}
+.btn.ghost{background:var(--stone2);color:var(--ink);box-shadow:0 4px 0 #120f24;border:2px solid var(--line)}
+.fb{margin-top:14px;border-radius:12px;padding:12px 16px;border:2px solid}
+.fb.ok{border-color:var(--mint);background:rgba(62,232,168,.08)}
+.fb.no{border-color:var(--red);background:rgba(255,92,108,.08)}
+.fb h4{margin:0 0 4px;font:400 12px/1.6 "Press Start 2P",monospace}
+.fb.ok h4{color:var(--mint)}.fb.no h4{color:var(--red)}
+.fb p{margin:4px 0}
+.fb .ans{font-weight:700}
+.fb pre{font:13.5px/1.5 "JetBrains Mono",monospace;background:#0e0b1d;border-radius:8px;padding:8px 10px;overflow-x:auto;margin:6px 0}
+.next{margin-top:12px;display:flex;justify-content:flex-end}
+.float{position:absolute;right:18px;top:12px;font:400 14px "Press Start 2P",monospace;color:var(--gold);animation:up .9s forwards;pointer-events:none}
+@keyframes up{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-30px)}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
+.die .face{animation:die .5s forwards}
+@keyframes die{to{transform:scale(.2) rotate(40deg);opacity:0}}
+.end{text-align:center;background:var(--stone);border:2px solid var(--line);border-radius:16px;padding:22px 18px}
+.end .big{font-size:56px}
+.end h2{font:400 18px/1.5 "Press Start 2P",monospace;color:var(--gold);margin:8px 0}
+.end .score{font:400 14px "Press Start 2P",monospace;margin:10px 0}
+.miss{text-align:left;margin:16px 0 6px}
+.miss li{margin:8px 0}
+.miss .x{color:var(--mute);font-size:14.5px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.zh{border-bottom:1.5px dotted var(--blue);cursor:help;position:relative}
+.zh:hover::after,.zh:focus::after{content:attr(data-zh);position:absolute;left:0;bottom:calc(100% + 4px);background:var(--gold);color:#1a1300;font:600 13px "PingFang SC","Microsoft YaHei",sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
+.hint{color:var(--mute);font-size:13px;margin-top:10px;text-align:center}
+@media(max-width:560px){body{font-size:16px}.q{font-size:17px}.face{font-size:38px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+// t: m = multiple choice (first option is correct; shuffled at play time), n = number answer
+// b: boss (worth double, comes last in a room)
+const Q=[
+// ---- Ch5 Merchandising ----
+{s:"Ch5",t:"m",q:"$3,000 of prepaid selling expenses have expired. The adjusting entry is:",o:["Dr Selling Expenses / Cr Prepaid Selling Expenses","Dr Prepaid Selling Expenses / Cr Selling Expenses","Dr Selling Expenses / Cr Cash","No entry is needed"],x:"Expired = the prepaid asset is used up and becomes an expense. Expense up → debit; prepaid asset down → credit."},
+{s:"Ch5",t:"m",q:"Which account is NOT closed at year end?",o:["Sales Salaries Payable","Sales Discounts","Cost of Goods Sold","Withdrawals"],x:"Payables are liabilities: permanent accounts, never closed. Only revenues, expenses, contra-revenues, COGS and withdrawals are closed."},
+{s:"Ch5",t:"m",q:"Is Merchandise Inventory closed to Income Summary?",o:["No, it is an asset","Yes, with the expenses","Yes, with the revenues","Only under the periodic system"],x:"Merchandise Inventory is a balance sheet asset; it carries over to next year. COGS is what gets closed."},
+{s:"Ch5",t:"n",b:1,q:"Close all debit-balance temporary accounts. Unadjusted: Sales returns and allowances 17,500; Sales discounts 5,000; COGS 212,000; Sales salaries 48,000; Utilities 15,000; Selling expenses 36,000; Administrative 105,000. Adjustments: shrinkage 1,300, accrued sales salaries 1,700, expired prepaid selling 3,000. Total debit to Income Summary?",a:444500,x:"Use adjusted amounts and include both contra-revenues: 17,500 + 5,000 + 213,300 + 49,700 + 15,000 + 39,000 + 105,000 = 444,500."},
+{s:"Ch5",t:"m",q:"A buyer using a perpetual system pays $200 freight on goods bought FOB shipping point. Debit:",o:["Merchandise Inventory","Delivery Expense","Freight Revenue","Postage Expense"],x:"For the buyer, every cost of getting goods ready to sell goes into Merchandise Inventory. Delivery Expense is the seller's freight-out."},
+{s:"Ch5",t:"m",q:"Goods are bought FOB destination. Who pays the freight, and does the buyer record it?",o:["Seller pays; buyer records nothing","Buyer pays; Dr Merchandise Inventory","Seller pays; buyer debits Delivery Expense","Buyer pays; Dr Freight Expense"],x:"FOB destination: ownership passes at the buyer's door, so the seller pays shipping. No buyer entry."},
+{s:"Ch5",t:"n",q:"Purchased $5,000 of goods, terms 2/10, n/30. Returned $1,000. Paid the balance within the discount period. Cash paid?",a:3920,x:"Discount applies to what is still owed: (5,000 − 1,000) × 98% = 3,920. Entry: Dr AP 4,000 / Cr Merchandise Inventory 80 / Cr Cash 3,920."},
+{s:"Ch5",t:"m",q:"A seller using a perpetual system makes a credit sale. How many journal entries?",o:["Two: one at selling price, one at cost","One: Dr Accounts Receivable / Cr Sales","One: Dr Cost of Goods Sold / Cr Sales","Three"],x:"Dr AR / Cr Sales (price), and Dr COGS / Cr Merchandise Inventory (cost)."},
+{s:"Ch5",t:"m",q:"A customer keeps slightly damaged goods and gets a price allowance. The seller records:",o:["Only Dr Sales Returns and Allowances / Cr Accounts Receivable","Both the allowance entry and Dr Merchandise Inventory / Cr COGS","Only Dr Merchandise Inventory / Cr COGS","No entry"],x:"No goods come back, so there's no cost entry. A return (goods come back) needs both entries."},
+{s:"Ch5",t:"m",q:"The year-end adjustment for expected sales discounts is:",o:["Dr Sales Discounts / Cr Allowance for Sales Discounts","Two entries, like expected returns","Dr Allowance for Sales Discounts / Cr Sales","No entry; record discounts when taken"],x:"Expected discounts only mean collecting less cash; no goods come back, so there is one entry. Expected returns need two."},
+{s:"Ch5",t:"m",q:"Profit margin ratio equals:",o:["Net income ÷ net sales","(Net sales − COGS) ÷ net sales","Gross profit ÷ COGS","Net income ÷ total assets"],x:"Gross margin ratio = (net sales − COGS) ÷ net sales. Don't swap the two."},
+{s:"Ch5",t:"m",q:"When a buyer returns goods to the seller, the buyer issues a:",o:["Debit memorandum","Credit memorandum","Sales invoice","Purchase order"],x:"Buyer debits Accounts Payable (owes less) → debit memo. Seller credits Accounts Receivable → credit memo."},
+{s:"Ch5",t:"n",q:"Not taking a 2/10, n/30 discount is like borrowing at an annual rate of about what percent? (Use 365 days.)",a:36.5,tol:.6,x:"You pay 2% more to keep the money 20 extra days: 365 ÷ 20 × 2% ≈ 36.5%."},
+{s:"Ch5",t:"n",q:"List price $20,000, trade discount 35%, credit terms 2/10, n/30. Paid within 10 days. Cash paid?",a:12740,x:"Trade discount first (never recorded): 20,000 × 65% = 13,000 invoice. Then cash discount: 13,000 × 98% = 12,740."},
+{s:"Ch5",t:"n",q:"Net sales $100,000, operating expenses $25,000, net income $15,000 (no other items). Gross margin?",a:40000,x:"Gross margin − operating expenses = net income, so gross margin = 15,000 + 25,000 = 40,000."},
+{s:"Ch5",t:"m",q:"On a multiple-step income statement, interest expense appears:",o:["Below income from operations","Inside cost of goods sold","Among selling expenses","As a deduction from sales"],x:"Sales → Net sales → Gross profit → Income from operations → other items (interest, gains, losses) → Net income."},
+// ---- Ch6 Inventory ----
+{s:"Ch6",t:"n",q:"Gross profit method: beginning inventory 18,000; purchases 72,000; net sales 100,000; gross profit ratio 30%. Estimated ending inventory?",a:20000,x:"Available 90,000. Estimated COGS = 100,000 × (1 − 30%) = 70,000. Ending = 90,000 − 70,000 = 20,000."},
+{s:"Ch6",t:"n",b:1,q:"Retail method: goods available at cost 145,000 and at retail 250,000. Ending inventory at retail 135,000. Ending inventory at cost?",a:78300,x:"Cost-to-retail ratio = 145,000 ÷ 250,000 = 58%. 135,000 × 58% = 78,300."},
+{s:"Ch6",t:"m",q:"Which methods give the SAME results under perpetual and periodic?",o:["FIFO and specific identification","LIFO and weighted average","FIFO and LIFO","All four methods"],x:"Perpetual can only use units on hand at each sale; periodic uses all batches. That only changes LIFO and weighted average."},
+{s:"Ch6",t:"m",q:"Costs are rising. Which method reports the highest net income?",o:["FIFO","LIFO","Weighted average","They are all equal"],x:"Whoever sells the cheaper units first has the lowest COGS. Rising costs: oldest = cheapest → FIFO."},
+{s:"Ch6",t:"m",q:"Costs are falling. Which method gives the lowest income taxes?",o:["FIFO","LIFO","Weighted average","Specific identification"],x:"Lowest taxes = highest COGS = sell the expensive units first. Falling costs: oldest = most expensive → FIFO."},
+{s:"Ch6",t:"m",q:"Which method smooths out erratic changes in costs?",o:["Weighted average","FIFO","LIFO","Specific identification"],x:"Erratic = jumping up and down. Averaging blends the swings."},
+{s:"Ch6",t:"n",b:1,q:"LCM by item. X: 6 units, cost $120, market $103. Y: 4 units, cost $95, market $57. Z: 10 units, cost $40, market $45. Total write-down?",a:254,x:"Only items where market < cost: X 6 × 17 = 102, Y 4 × 38 = 152. Z is above cost, so no change. 102 + 152 = 254."},
+{s:"Ch6",t:"m",q:"In lower of cost or market, \"market\" means:",o:["Current replacement cost","Selling price","Original purchase cost","Net realizable profit"],x:"Market = what it would cost to buy the item again now. LCM only writes inventory down (conservatism)."},
+{s:"Ch6",t:"n",q:"COGS 740; beginning inventory 110; ending inventory 160. Inventory turnover? (one decimal)",a:5.5,tol:.06,x:"Average inventory = (110 + 160) ÷ 2 = 135. 740 ÷ 135 = 5.48… → rounds to 5.5 times (2nd decimal 8 ≥ 5, so round up). Turnover uses AVERAGE inventory; it's in times, not %."},
+{s:"Ch6",t:"n",q:"Ending inventory 160; COGS 740. Days' sales in inventory? (one decimal)",a:78.9,tol:.2,x:"160 ÷ 740 × 365 = 78.918… → rounds to 78.9 days (2nd decimal 1 < 5, so drop it). Days use ENDING inventory."},
+{s:"Ch6",t:"n",b:1,q:"Cruz uses LIFO. Current assets (LIFO) 220 include LIFO inventory 160. FIFO inventory would be 240. Current liabilities 200. Current ratio under FIFO?",a:1.5,tol:.02,x:"Swap the inventory: 220 − 160 + 240 = 300. 300 ÷ 200 = 1.5."},
+{s:"Ch6",t:"m",q:"Ending inventory is understated. This year's net income is:",o:["Understated","Overstated","Unaffected","Overstated, then understated next year"],x:"COGS = BI + purchases − EI. EI too low → COGS too high → income too low. Ending inventory moves WITH income."},
+{s:"Ch6",t:"m",q:"Beginning inventory is understated. This year's net income is:",o:["Overstated","Understated","Unaffected","Equal to net sales"],x:"BI too low → COGS too low → income too high. Beginning inventory moves AGAINST income."},
+{s:"Ch6",t:"n",q:"Invoice $50,000, terms 2/10 (discount taken). Freight-in $1,500, insurance in transit $500, import duties $1,000, advertising $800. Inventory cost?",a:52000,x:"50,000 × 98% = 49,000, plus 1,500 + 500 + 1,000 = 52,000. Advertising is not an inventory cost."},
+{s:"Ch6",t:"m",q:"Which goods belong in the buyer's ending inventory?",o:["Goods in transit bought FOB shipping point","Goods in transit bought FOB destination","Goods held on consignment for another company","Damaged goods that cannot be sold"],x:"FOB shipping point: the buyer owns them once shipped. Consigned-in goods belong to the consignor."},
+{s:"Ch6",t:"m",q:"Inventory errors are called self-correcting because:",o:["The two-year total income is still correct","They are fixed by the auditor","They never affect net income","Net sales absorbs the error"],x:"Year 1's ending inventory is year 2's beginning inventory, so the errors cancel over two years."},
+// ---- Ch8 Cash ----
+{s:"Ch8",t:"m",q:"Petty cash fund $200. Receipts total $150. Cash left in the box: $47. When replenishing, Cash Over and Short is:",o:["Debited $3","Credited $3","Debited $47","Not used"],x:"Credit Cash = 200 − 47 = 153. Debits from receipts = 150. Debits are $3 short → debit Cash Over and Short 3."},
+{s:"Ch8",t:"n",q:"Petty cash fund $300. Receipts total $280. Cash in the box $24. Amount credited to Cash to replenish?",a:276,x:"Refill to $300: 300 − 24 = 276. Debits 280 > 276, so credit Cash Over and Short 4 (overage)."},
+{s:"Ch8",t:"m",q:"Replenishing the petty cash fund credits:",o:["Cash","Petty Cash","Cash Over and Short, always","Accounts Payable"],x:"Money comes out of the bank account. Petty Cash moves only when the fund is created or resized."},
+{s:"Ch8",t:"m",q:"A debit balance in Cash Over and Short is reported as:",o:["An expense on the income statement","A current asset","A liability","A deduction from capital"],x:"Shortages are small losses → expense (income statement). A credit balance is other revenue."},
+{s:"Ch8",t:"m",q:"Bank reconciliation: deposits in transit are:",o:["Added to the bank balance","Subtracted from the bank balance","Added to the book balance","Subtracted from the book balance"],x:"Who doesn't know yet? The bank. Money goes up → bank side, add."},
+{s:"Ch8",t:"m",q:"Bank reconciliation: outstanding checks are:",o:["Subtracted from the bank balance","Added to the bank balance","Subtracted from the book balance","Added to the book balance"],x:"The bank hasn't paid them yet but will. Bank side, subtract. Your books already show them."},
+{s:"Ch8",t:"m",q:"Bank reconciliation: an NSF check from a customer is:",o:["Subtracted from the book balance","Added to the book balance","Subtracted from the bank balance","Ignored"],x:"You didn't know the check bounced → book side, money down."},
+{s:"Ch8",t:"m",q:"Bank reconciliation: a note collected by the bank is:",o:["Added to the book balance","Added to the bank balance","Subtracted from the book balance","Subtracted from the bank balance"],x:"You didn't know about the collection → book side, money up."},
+{s:"Ch8",t:"n",b:1,q:"Bank statement 25,800. Deposit in transit 6,200. Bank error: bank charged us 400 too much. Outstanding checks 5,600. Adjusted bank balance?",a:26800,x:"25,800 + 6,200 + 400 − 5,600 = 26,800. Book side: 27,500 − 100 service charge − 600 NSF = 26,800 ✓."},
+{s:"Ch8",t:"m",q:"Which reconciling item needs a journal entry?",o:["Bank service charge","Outstanding check","Deposit in transit","Bank error"],x:"Only book-side items get entries. Service charge: Dr Miscellaneous Expenses / Cr Cash."},
+{s:"Ch8",t:"m",q:"The journal entry for an NSF check found on the bank statement is:",o:["Dr Accounts Receivable / Cr Cash","Dr Miscellaneous Expenses / Cr Cash","Dr Cash / Cr Accounts Receivable","No entry"],x:"The customer owes us again → receivable back up; cash down."},
+{s:"Ch8",t:"m",q:"Two clerks share one cash register. Which principle is violated?",o:["Establish responsibilities","Separation of duties","Insure assets and bond key employees","Apply technological controls"],x:"If cash is short, nobody can be held responsible. Separation of duties = cash handler ≠ record keeper."},
+{s:"Ch8",t:"m",q:"Which item is NOT cash?",o:["An employee IOU","A money order","A customer's check","A cashier's check"],x:"An IOU is a receivable. Postage stamps aren't cash either (prepaid/supplies)."},
+{s:"Ch8",t:"m",q:"Which is NOT a cash management principle?",o:["Keep a large balance of excess cash for emergencies","Encourage customers to pay early","Pay bills on the last allowed day","Plan expenditures"],x:"Idle cash earns nothing; it should be invested."},
+{s:"Ch8",t:"m",q:"Cash equivalents are investments that mature within:",o:["3 months","6 months","1 year","The operating cycle"],x:"Short-term, highly liquid, maturing within three months of purchase."},
+{s:"Ch8",t:"m",q:"Mailing invoices to customers is recorded as:",o:["Postage Expense","Merchandise Inventory","Delivery Expense","Freight-in"],x:"Postage = letters and documents. Freight = moving goods (buyer: inventory; seller: Delivery Expense)."},
+// ---- Statements and principles ----
+{s:"RS",t:"m",q:"Notes to the statements report a change in inventory method. Which principle requires this?",o:["Full disclosure","Consistency","Conservatism","Materiality"],x:"Consistency = don't switch freely. Full disclosure = if you switch, tell readers in the notes."},
+{s:"RS",t:"m",q:"Lower of cost or market follows which principle?",o:["Conservatism","Matching","Full disclosure","Cost-benefit"],x:"Write down for losses, never up for gains."},
+{s:"RS",t:"m",q:"Recording COGS in the same period as the related sale follows:",o:["Matching principle","Cost principle","Consistency","Materiality"],x:"Expenses are matched with the revenues they help earn."},
+{s:"RS",t:"m",q:"The three statements are prepared in which order?",o:["Income statement → Statement of owner's equity → Balance sheet","Balance sheet → Income statement → Statement of owner's equity","Statement of owner's equity → Income statement → Balance sheet","Any order"],x:"Net income feeds owner's equity; ending capital feeds the balance sheet."},
+{s:"RS",t:"n",b:1,q:"Beginning capital $0. Owner investments $50,800. Net income $29,900. Withdrawals $25,000. Ending capital?",a:55700,x:"0 + 50,800 + 29,900 − 25,000 = 55,700. This ending capital goes on the balance sheet, not the trial balance's Capital."},
+{s:"RS",t:"m",q:"On the balance sheet, accumulated depreciation is:",o:["Subtracted from the related equipment","Added to total assets","Listed under liabilities","Reported on the income statement"],x:"It's a contra-asset: Equipment − Accumulated depreciation = book value."},
+{s:"RS",t:"m",q:"Which account does NOT appear on the balance sheet?",o:["Withdrawals","Unearned revenue","Prepaid insurance","Accounts payable"],x:"Withdrawals go on the statement of owner's equity (and are closed)."},
+{s:"RS",t:"m",q:"The acid-test ratio leaves out:",o:["Inventory and prepaid expenses","Cash","Current receivables","Short-term investments"],x:"Only quick assets (cash, short-term investments, current receivables) ÷ current liabilities."},
+{s:"RS",t:"m",q:"For days' sales in inventory, which is better?",o:["Lower","Higher","Exactly 365","It doesn't matter"],x:"Fewer days = inventory sells faster. For inventory turnover, higher is better."},
+{s:"RS",t:"m",q:"Gross margin ratio and profit margin ratio both divide by:",o:["Net sales","COGS","Total assets","Average inventory"],x:"Margins divide by net sales. Inventory ratios use COGS."},
+// ---- Homework (课程作业) ----
+{h:1,s:"Ch5",t:"n",q:"Net sales $550,000 and gross profit $193,000. Cost of goods sold?",a:357000,x:"COGS = net sales − gross profit = 550,000 − 193,000 = 357,000."},
+{h:1,s:"Ch5",t:"n",q:"May 1: bought $4,500 of merchandise, terms 2/10, n/30. May 6: returned $250. May 8: paid the balance, taking any discount. Cash paid?",a:4165,x:"(4,500 − 250) × 98% = 4,165. May 8 is within 10 days of May 1."},
+{h:1,s:"Ch5",t:"n",q:"Cash sales $75,000; credit sales $320,000; sales returns and allowances $13,700; sales discounts $6,000. Net sales?",a:375300,x:"Cash and credit sales both count: 75,000 + 320,000 − 13,700 − 6,000 = 375,300."},
+{h:1,s:"Ch5",t:"n",q:"Costs of $5,000 to acquire goods and make them ready for sale; $200 shipping to the buyer, FOB shipping point; $400 of additional necessary acquisition costs. Buyer's total inventory cost?",a:5600,x:"Every necessary cost to get goods ready for sale goes into inventory: 5,000 + 200 + 400 = 5,600."},
+{h:1,s:"Ch5",t:"m",q:"Goods were bought FOB destination. At the seller's request, the buyer paid $200 freight and reduced the amount owed to the seller. Buyer's entry:",o:["Dr Accounts Payable / Cr Cash 200","Dr Merchandise Inventory / Cr Cash 200","Dr Delivery Expense / Cr Cash 200","Dr Accounts Payable / Cr Merchandise Inventory 200"],x:"FOB destination: freight is the seller's cost, so it isn't added to inventory. Paying it for the seller just reduces what you owe."},
+{h:1,s:"Ch5",t:"m",q:"The buyer gets a $400 price reduction (allowance) on goods bought on credit and keeps the goods. Buyer's entry:",o:["Dr Accounts Payable / Cr Merchandise Inventory","Dr Merchandise Inventory / Cr Accounts Payable","Dr Accounts Payable / Cr Sales","No entry"],x:"Perpetual buyer: any cost reduction lowers Merchandise Inventory, and you owe less."},
+{h:1,s:"Ch5",t:"n",q:"Owed Aron $7,500, terms 1/10, n/30. Paid $200 freight on Aron's behalf earlier. Paid Aron on Aug 30, after the discount period. Cash paid?",a:7300,x:"No discount after the discount period. 7,500 − 200 already paid for Aron = 7,300."},
+{h:1,s:"Ch5",t:"m",q:"A seller pays $125 to ship goods sold FOB destination. Debit:",o:["Delivery Expense","Merchandise Inventory","Cost of Goods Sold","Sales Returns and Allowances"],x:"The seller's shipping cost on a sale is Delivery Expense (a selling expense)."},
+{h:1,s:"Ch5",t:"n",q:"Merchandise Inventory balance is $37,800. A physical count shows $35,900. Amount of the shrinkage entry (Dr COGS / Cr Merchandise Inventory)?",a:1900,x:"Shrinkage = book − count = 37,800 − 35,900 = 1,900. Perpetual systems find shrinkage by a physical count."},
+{h:1,s:"Ch5",t:"n",b:1,q:"Invoice cost of purchases $138,500; purchases discounts $2,950; purchases returns and allowances $6,700; transportation-in $5,750. Total cost of merchandise purchases?",a:134600,x:"138,500 − 2,950 − 6,700 + 5,750 = 134,600. Discounts and returns subtract; freight-in adds."},
+{h:1,s:"Ch5",t:"n",q:"Beginning inventory 8,000; purchases 38,000; cost of goods sold 34,050. Ending inventory?",a:11950,x:"Goods available 46,000 − COGS 34,050 = 11,950."},
+{h:1,s:"Ch5",t:"m",q:"A single-step income statement:",o:["Subtracts all expenses, including COGS, from net sales in one step","Shows gross profit and income from operations","Lists only selling expenses","Excludes cost of goods sold"],x:"Single-step: net sales − total expenses (COGS + selling + G&A) = net income. Multiple-step shows gross profit first."},
+{h:1,s:"Ch5",t:"m",q:"“Purchaser's description of a cash discount received from a supplier” is a:",o:["Purchases discount","Sales discount","Trade discount","Credit period"],x:"Same discount, two names: the buyer calls it a purchases discount, the seller calls it a sales discount."},
+{h:1,s:"Ch5",t:"m",q:"“Time period that can pass before a customer's payment is due” is the:",o:["Credit period","Discount period","Operating cycle","Fiscal year"],x:"n/30 → credit period of 30 days. 2/10 → discount period of 10 days."},
+{h:1,s:"Ch5",t:"m",q:"Which statement describes a PERIODIC inventory system?",o:["Updates the inventory account only at period-end","Records cost of goods sold at each sale","Returns immediately change Merchandise Inventory","Needs an adjusting entry for shrinkage"],x:"The other three describe perpetual systems, which also give managers more timely information."},
+{h:1,s:"Ch5",t:"m",q:"To minimize freight-in costs, a buyer should negotiate:",o:["FOB destination","FOB shipping point","2/10, n/30","n/60"],x:"FOB destination: the seller pays shipping and owns the goods until they arrive."},
+{h:1,s:"Ch5",t:"m",q:"A trade discount on purchased merchandise is:",o:["Not recorded in the accounts","Recorded as a reduction of Merchandise Inventory","Recorded as Sales Discounts","Recorded as an expense"],x:"Trade discounts only set the invoice price. Cash discounts ARE recorded (reduce inventory for the buyer)."},
+{h:1,s:"Ch5",t:"m",q:"The sender (maker) of a debit memorandum records:",o:["A debit in the recipient's account","A credit in the recipient's account","No entry","A debit to Cash"],x:"Debit memo → the sender debits; the recipient records a credit in its account for the sender."},
+{h:1,s:"Ch6",t:"n",b:1,q:"Perpetual FIFO. Jul 1: 75 units @ $25. Jul 3: buy 348 @ $27. Jul 8: sell 300. Jul 15: buy 257 @ $28. Jul 23: sell 275. Ending inventory?",a:2940,x:"Jul 8 sells 75 @25 + 225 @27, leaving 123 @27. Jul 23 sells 123 @27 + 152 @28, leaving 105 @28 = 2,940."},
+{h:1,s:"Ch6",t:"n",b:1,q:"Same data, perpetual LIFO. Jul 1: 75 @ $25. Jul 3: buy 348 @ $27. Jul 8: sell 300. Jul 15: buy 257 @ $28. Jul 23: sell 275. Ending inventory?",a:2685,x:"Jul 8 sells 300 @27, leaving 75 @25 + 48 @27. Jul 23 sells 257 @28 + 18 @27, leaving 75 @25 + 30 @27 = 1,875 + 810 = 2,685."},
+{h:1,s:"Ch6",t:"n",q:"Specific identification: ending inventory is 20 units @ $25, 40 @ $27 and 45 @ $28. Ending inventory?",a:2840,x:"500 + 1,080 + 1,260 = 2,840. Specific identification gives the same answer under perpetual and periodic."},
+{h:1,s:"Ch6",t:"n",q:"COGS $85,000; ending inventory $18,000. Days' sales in inventory? (two decimals)",a:77.29,tol:.03,x:"18,000 ÷ 85,000 × 365 = 77.29 days."},
+{h:1,s:"Ch6",t:"n",b:1,q:"Perpetual weighted average. Jan 1: 140 @ $6.00. Jan 10: sell 100. Jan 20: buy 60 @ $5.00. Jan 25: sell 80. Jan 30: buy 180 @ $4.50. Ending inventory?",a:918,x:"After Jan 10: 40 @6 = 240. Jan 20: 240 + 300 = 540 ÷ 100 = $5.40 avg. Jan 25 sells 80, leaving 20 @5.40 = 108. Jan 30: 108 + 810 = 918."},
+{h:1,s:"Ch6",t:"m",q:"Under a PERPETUAL weighted average system, the average cost is:",o:["Recomputed after each purchase","Computed once for the whole period","Always the latest purchase price","Always the beginning inventory price"],x:"Perpetual = moving average: new average every time new units come in. Periodic uses one average for the period."},
+{h:1,s:"Ch6",t:"n",q:"Sales $50,900; cost of goods sold under LIFO $32,920. Gross profit under LIFO?",a:17980,x:"50,900 − 32,920 = 17,980. Sales are the same under every method; only COGS changes."},
+{h:1,s:"Ch6",t:"m",q:"A manager's bonus is a percent of gross profit. Which method will the manager prefer?",o:["The one with the lowest cost of goods sold","The one with the highest cost of goods sold","Always LIFO","Always weighted average"],x:"Lowest COGS → highest gross profit → biggest bonus. In Montoure's data that was FIFO."},
+{h:1,s:"Ch8",t:"m",q:"Replenish a $500 petty cash fund. The box has $75 cash and $420 of receipts. The entry includes:",o:["A debit to Cash Over and Short for $5","A credit to Cash Over and Short for $5","A debit to Cash for $75","A credit to Petty Cash for $420"],x:"Credit Cash = 500 − 75 = 425. Receipts 420 → $5 shortage → debit Cash Over and Short 5."},
+{h:1,s:"Ch8",t:"n",q:"Petty cash fund $350. Box has $104. Receipts: transportation-in $40, postage $123, miscellaneous $80. Amount credited to Cash to reimburse?",a:246,x:"350 − 104 = 246. Receipts 243 → shortage 3 (debit Cash Over and Short). Transportation-in → Merchandise Inventory."},
+{h:1,s:"Ch8",t:"m",q:"Increase the petty cash fund from $350 to $400. Entry:",o:["Dr Petty Cash 50 / Cr Cash 50","Dr Cash 50 / Cr Petty Cash 50","Dr Miscellaneous Expenses 50 / Cr Cash 50","No entry"],x:"Petty Cash only moves when the fund size changes. Decreasing it: Dr Cash / Cr Petty Cash."},
+{h:1,s:"Ch8",t:"m",q:"Petty cash pays COD freight on merchandise bought FOB shipping point (perpetual). On replenishment, debit:",o:["Merchandise Inventory","Delivery Expense","Postage Expense","Miscellaneous Expenses"],x:"Transportation-in is part of inventory cost. Delivery Expense is for shipping goods to customers."},
+{h:1,s:"Ch8",t:"m",q:"The petty cash fund is not replenished at year end and no entry is made. Effect?",o:["Net income, equity and Petty Cash are overstated","Net income and equity are understated","No effect on the statements","Only Cash is understated"],x:"The spent amounts never become expenses, so income and equity are too high; Petty Cash still shows the full fund."},
+{h:1,s:"Ch8",t:"n",b:1,q:"Bank statement $1,895. Book balance $1,742. Deposit in transit $795. Outstanding checks $638. Bank collected a $335 note less a $15 fee. Service charge $10. Reconciled balance?",a:2052,x:"Bank: 1,895 + 795 − 638 = 2,052. Book: 1,742 + 320 − 10 = 2,052."},
+{h:1,s:"Ch8",t:"m",q:"The bank collected a $335 note and deducted a $15 fee. On the reconciliation:",o:["$320 is added to the book balance","$320 is deducted from the book balance","$320 is added to the bank balance","$335 is added to the bank balance"],x:"The company didn't know yet → book side; money up by the net amount 320."},
+{h:1,s:"Ch8",t:"m",q:"A $90 check was recorded in the books as $99. On the reconciliation:",o:["Add $9 to the book balance","Subtract $9 from the book balance","Add $9 to the bank balance","Subtract $9 from the bank balance"],x:"The books took out $9 too much → put it back on the book side. Entry: Dr Cash 9 / Cr the expense 9."},
+{h:1,s:"Ch8",t:"m",q:"A rent check correctly written for $1,270 was recorded as $1,250. Journal entry:",o:["Dr Rent Expense 20 / Cr Cash 20","Dr Cash 20 / Cr Rent Expense 20","Dr Rent Expense 1,270 / Cr Cash 1,270","No entry"],x:"The books took out $20 too little → subtract 20 on the book side and record the missing expense."},
+{h:1,s:"Ch8",t:"m",q:"The bank collected an $8,000 noninterest-bearing note and deducted a $45 fee. Journal entry:",o:["Dr Cash 7,955 + Dr Collection Expense 45 / Cr Notes Receivable 8,000","Dr Cash 8,000 / Cr Notes Receivable 8,000","Dr Cash 7,955 / Cr Notes Receivable 7,955","Dr Notes Receivable 8,000 / Cr Cash 8,000"],x:"The note is gone in full (8,000); the fee is an expense; cash rises by the net 7,955."},
+{h:1,s:"Ch8",t:"m",q:"A customer's $795 check bounced (NSF) and the bank charged a $10 fee. Journal entry:",o:["Dr Accounts Receivable 805 / Cr Cash 805","Dr Accounts Receivable 795 + Dr Miscellaneous Expenses 10 / Cr Cash 805","Dr Cash 805 / Cr Accounts Receivable 805","Dr Accounts Receivable 795 / Cr Cash 795"],x:"The customer owes you the check and the fee: charge all 805 back to their account."},
+{h:1,s:"Ch8",t:"m",q:"A check outstanding on last month's reconciliation still hasn't cleared the bank this month. It is:",o:["Still subtracted from the bank balance","Ignored this month","Added to the book balance","Subtracted from the book balance"],x:"List every check not yet cleared, old or new. Checks that cleared this month drop off the list."},
+{h:1,s:"Ch8",t:"m",q:"Interest earned on the cash balance, shown on the bank statement:",o:["Book side, add, journal entry required","Bank side, add, no entry","Book side, subtract, entry required","Bank side, subtract, no entry"],x:"You didn't know → book side; money up. Minimum balance charges: book side, subtract, entry required."},
+{h:1,s:"Ch8",t:"m",q:"When a bank sends a depositor a credit memorandum, it means the bank:",o:["Increased the depositor's balance","Decreased the depositor's balance","Bounced a check","Charged a fee"],x:"To the bank your deposit is a liability: credit = up. A debit memo means the bank reduced your balance."},
+{h:1,s:"Ch8",t:"m",q:"The limitations of internal control come from:",o:["The human element and the cost-benefit principle","Government regulation and taxes","Inflation and interest rates","Too many employees"],x:"Human error or fraud (including collusion), and controls that cost more than they save."},
+{h:1,s:"Ch8",t:"m",q:"Order these assets from most to least liquid:",o:["Cash, accounts receivable, inventory, building","Cash, inventory, accounts receivable, building","Accounts receivable, cash, building, inventory","Building, inventory, accounts receivable, cash"],x:"Liquidity = how fast it becomes cash."},
+{h:1,s:"Ch8",t:"m",q:"“All cash receipts should be deposited weekly or monthly.”",o:["False: deposit them daily","True","True for cash sales only","False: deposit them yearly"],x:"Cash receipts should be deposited daily. Also false: a petty cash system is NOT a cash control (it is one)."},
+{h:1,s:"Ch8",t:"m",q:"Which is one of the seven principles of internal control?",o:["Separate recordkeeping from custody of assets","Keep a large cash balance on hand","Let one employee handle related transactions end to end","Deposit cash receipts monthly"],x:"Seven: establish responsibilities; maintain adequate records; insure assets and bond key employees; separate recordkeeping from custody; divide responsibility for related transactions; apply technology controls; perform regular independent reviews."}
+,
+{h:1,s:"Ch8",t:"m",q:"A voucher system of control is designed mainly to control:",o:["Cash payments and the acceptance of obligations","Cash receipts only","Petty cash only","Bank reconciliations"],x:"It verifies, approves and records obligations, then issues checks for them. It covers all expenditures."},
+{h:1,s:"Ch8",t:"m",q:"In a voucher system, when is the voucher complete?",o:["After the invoice has been checked and approved","When the purchase requisition is written","When the check clears the bank","When goods are ordered"],x:"Order: requisition → purchase order → invoice → receiving report → invoice approval → voucher → check."},
+{h:1,s:"Ch8",t:"m",q:"Which document is NOT part of a voucher system?",o:["Outstanding check","Purchase order","Invoice","Voucher"],x:"Outstanding checks belong to the bank reconciliation."}
+];
+const ROOMS=[
+ {id:"Ch5",ic:"🏪",name:"Merchant Market",desc:"Ch5 merchandising entries, closing, income statement"},
+ {id:"Ch6",ic:"📦",name:"Inventory Caverns",desc:"Ch6 FIFO/LIFO, LCM, errors, estimates, ratios"},
+ {id:"Ch8",ic:"🏦",name:"Cash Vault",desc:"Ch8 petty cash, bank reconciliation, internal control"},
+ {id:"RS",ic:"🗼",name:"Statement Tower",desc:"Principles, three statements, ratios"},
+ {id:"ALL",ic:"🐉",name:"Full Dungeon",desc:"20 random monsters from every room"},
+ {id:"REV",ic:"💀",name:"Revenge Room",desc:"Only monsters that beat you before"}
+];
+const MON={Ch5:[["👺","Contra Goblin"],["🧌","Freight Troll"],["👹","Discount Ogre"],["🦇","Memo Bat"]],Ch6:[["🐍","LIFO Serpent"],["🕷️","Shrinkage Spider"],["🧟","Overstated Zombie"],["🐗","Turnover Boar"]],Ch8:[["👻","NSF Wraith"],["🦂","Petty Scorpion"],["🐊","Outstanding Croc"],["🦹","Two-Clerk Thief"]],RS:[["🧙","Principle Wizard"],["🗿","Balance Golem"],["🦉","Disclosure Owl"],["🐺","Margin Wolf"]]};
+const BOSS={Ch5:["🐲","Income Summary Dragon"],Ch6:["🦑","Retail Kraken"],Ch8:["👑","Reconciliation King"],RS:["🏰","Ledger Lord"]};
+const ZH={"expired":"过期","prepaid":"预付","payable":"应付","payables":"应付款","temporary accounts":"临时账户","contra-revenues":"收入备抵","shrinkage":"存货短缺","accrued":"应计","perpetual":"永续盘存制","periodic":"定期盘存制","freight":"运费","freight-in":"进货运费","FOB shipping point":"起运点交货","FOB destination":"目的地交货","discount period":"折扣期","allowance":"折让","trade discount":"商业折扣","cash discount":"现金折扣","debit memorandum":"借项通知单","credit memorandum":"贷项通知单","gross margin":"毛利","profit margin":"销售利润率","net sales":"销售净额","income from operations":"营业利润","gross profit":"毛利","retail":"零售价","cost-to-retail ratio":"成本率","weighted average":"加权平均","specific identification":"个别计价","erratic":"忽高忽低","replacement cost":"重置成本","write-down":"减值","turnover":"周转率","understated":"低估","overstated":"高估","self-correcting":"自动抵消","import duties":"关税","insurance in transit":"运输保险","consignment":"寄销","petty cash":"备用金","replenishing":"补充","replenish":"补充","overage":"长款","shortage":"短款","deposits in transit":"在途存款","deposit in transit":"在途存款","outstanding checks":"未兑现支票","outstanding check":"未兑现支票","NSF":"空头支票","bank reconciliation":"银行余额调节表","service charge":"银行手续费","IOU":"借条","money order":"汇票","cashier's check":"银行本票","cash equivalents":"现金等价物","full disclosure":"充分披露","consistency":"一致性","conservatism":"稳健性","materiality":"重要性","matching principle":"配比原则","accumulated depreciation":"累计折旧","contra-asset":"资产备抵","withdrawals":"提款","acid-test ratio":"速动比率","quick assets":"速动资产","days' sales in inventory":"存货周转天数","credit period":"信用期","purchases discount":"购货折扣","sales discount":"销售折扣","transportation-in":"进货运费","single-step":"单步式","multiple-step":"多步式","collection expense":"代收手续费","noninterest-bearing":"不计息","liquid":"流动性强","custody":"保管","human element":"人为因素","credit memorandum":"贷项通知单","moving average":"移动加权平均","voucher":"凭单","purchase requisition":"请购单","purchase order":"订购单","receiving report":"收货单","obligations":"负债/应付义务","LCM":"成本与市价孰低","lower of cost or market":"成本与市价孰低","establish responsibilities":"明确责任","separation of duties":"职责分离","owner's equity":"所有者权益"};
+const ZK=Object.keys(ZH).sort((a,b)=>b.length-a.length);
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const ZR=new RegExp('(?<![A-Za-z])('+ZK.map(esc).join('|')+')(?![A-Za-z])','gi');
+const zhOf=m=>ZH[m]||ZH[ZK.find(k=>k.toLowerCase()===m.toLowerCase())];
+function gloss(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('.zh,button,input,.px,pre')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const ns=[];while(w.nextNode())ns.push(w.currentNode);for(const n of ns){const t=n.nodeValue;ZR.lastIndex=0;if(!ZR.test(t))continue;const f=document.createDocumentFragment();let last=0;ZR.lastIndex=0;let m;while((m=ZR.exec(t))){f.append(t.slice(last,m.index));const sp=document.createElement('span');sp.className='zh';sp.tabIndex=0;sp.textContent=m[0];sp.dataset.zh=zhOf(m[0]);f.append(sp);last=m.index+m[0].length}f.append(t.slice(last));n.replaceWith(f)}}
+// optional gloss inside option buttons too (hover still works on buttons)
+function glossBtns(root){for(const b of root.querySelectorAll('.opt .t')){const t=b.textContent;ZR.lastIndex=0;if(ZR.test(t)){ZR.lastIndex=0;b.innerHTML=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(ZR,m=>'<span class="zh" data-zh="'+zhOf(m)+'">'+m+'</span>')}}}
+
+const KEY='ledger-dungeon';
+let S={best:{},miss:[],xp:0,done:[]};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const left=i=>!S.done.includes(i);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const RANKS=[[0,"Bookkeeper Apprentice"],[1500,"Junior Bookkeeper"],[4000,"Staff Accountant"],[8000,"Senior Accountant"],[14000,"Controller"],[22000,"CFO"]];
+const rank=()=>RANKS.filter(r=>S.xp>=r[0]).pop()[1];
+const app=document.getElementById('app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>n.toLocaleString('en-US');
+let G=null;
+
+function home(){
+  G=null;
+  const rv=S.miss.filter(i=>Q[i]&&left(i)).length,rest=Q.filter((_,i)=>left(i)).length;
+  app.innerHTML=`<h1>LEDGER DUNGEON</h1><p class="sub">Every monster is an exam question. Miss one and it comes back until you beat it.</p>
+  <div class="stats"><span class="pill">Rank <b>${rank()}</b></span><span class="pill">XP <b>${fmt(S.xp)}</b></span><span class="pill">Mastered <b>${S.done.length} / ${Q.length}</b></span><span class="pill">Revenge list <b>${rv}</b></span></div>
+  <div class="rooms">${ROOMS.map(r=>{const n=r.id==='ALL'?Math.min(20,rest):r.id==='REV'?rv:Q.filter((q,i)=>q.s===r.id&&left(i)).length;const dis=!n;return `<button type="button" class="room${dis?' dis':''}" data-r="${r.id}"><div class="ic">${r.ic}</div><h3>${r.name}</h3><p>${r.desc}</p><p>${n?n+' monsters left':r.id==='REV'?'Empty for now':'All mastered ✓'}</p>${S.best[r.id]?`<div class="best">Best: ${fmt(S.best[r.id])}</div>`:''}</button>`}).join('')}</div>
+  <div class="how"><b>How to play.</b> You have 5 ❤️. Right answer = monster down, combo goes up (score × combo, +50% if answered within 20 s). Wrong answer = lose a heart, read the fix, and that monster returns a few turns later. Clear every monster to win the room. Missed monsters go to the Revenge Room. Keys: 1–4 to answer, Enter to continue. Hover dotted words for Chinese.<br><b>Mastery.</b> A monster you beat on the first try is mastered and never appears again. One that hit you first stays in the Revenge Room until you beat it on the first try there.</div>${S.done.length?'<div class="row"><button type="button" class="btn ghost" data-act="resetdone">RESET MASTERED</button></div>':''}`;
+  gloss(app);
+}
+function start(id){
+  let pool;
+  if(id==='ALL')pool=shuffle(Q.map((_,i)=>i).filter(left)).slice(0,20);
+  else if(id==='REV')pool=shuffle(S.miss.filter(i=>Q[i]&&left(i)));
+  else{const idx=Q.map((_,i)=>i).filter(i=>Q[i].s===id&&left(i));pool=shuffle(idx.filter(i=>!Q[i].b)).concat(shuffle(idx.filter(i=>Q[i].b)))}
+  if(!pool.length)return home();
+  G={id,queue:pool,total:pool.length,cleared:0,hearts:5,score:0,combo:1,best:1,missed:new Set(),answered:false,t0:0};
+  turn();
+}
+function hud(){return `<div class="hud"><span class="hearts" aria-label="${G.hearts} hearts">${'❤️'.repeat(G.hearts)}${'🖤'.repeat(5-G.hearts)}</span><span class="px">SCORE ${fmt(G.score)}</span><span class="px combo">COMBO x${G.combo}</span><button type="button" class="btn ghost" data-act="quit" style="height:38px;font-size:10px;padding:0 12px">EXIT</button></div><div class="prog"><i style="width:${G.cleared/G.total*100}%"></i></div>`}
+function turn(){
+  if(!G.queue.length)return end(true);
+  if(G.hearts<=0)return end(false);
+  const i=G.queue[0],q=Q[i];G.answered=false;G.t0=Date.now();
+  const boss=!!q.b,mons=MON[q.s];const[face,name]=boss?BOSS[q.s]:mons[(i*7)%mons.length];
+  G.opts=q.t==='m'?shuffle(q.o.map((t,k)=>({t,ok:k===0}))):null;
+  app.innerHTML=hud()+`<div class="mon${boss?' boss':''}" id="mon"><div class="mtop"><div class="face">${face}</div><div style="flex:1"><div class="mname">${boss?'BOSS · ':''}${name}<span class="tag">${ROOMS.find(r=>r.id===q.s).name}</span>${q.h?'<span class="tag" style="color:var(--gold);border-color:var(--gold)">Homework</span>':''}</div><div class="hp"><i id="hp"></i></div></div></div>
+  <div class="q">${q.q}</div>
+  ${q.t==='m'?`<div class="opts">${G.opts.map((o,k)=>`<button type="button" class="opt" data-k="${k}"><span class="k">${k+1}</span><span class="t">${o.t}</span></button>`).join('')}</div>`
+  :`<form class="numrow" id="nf"><input id="num" inputmode="decimal" autocomplete="off" placeholder="Type a number" aria-label="Your answer"><button class="btn" type="submit">ATTACK</button></form>`}
+  <div id="fb"></div></div>`;
+  gloss(app.querySelector('.q'));glossBtns(app);
+  const n=document.getElementById('num');if(n)n.focus();
+}
+function answer(ok,userText){
+  if(G.answered)return;G.answered=true;
+  const i=G.queue[0],q=Q[i],mon=document.getElementById('mon');
+  const fast=(Date.now()-G.t0)<20000;
+  if(ok){
+    const pts=Math.round(100*(q.b?2:1)*G.combo*(fast?1.5:1));
+    G.score+=pts;G.combo++;G.best=Math.max(G.best,G.combo);G.cleared++;G.queue.shift();
+    if(!G.missed.has(i)){if(!S.done.includes(i))S.done.push(i);S.miss=S.miss.filter(x=>x!==i);save()}
+    document.getElementById('hp').style.width='0';mon.classList.add('die');
+    mon.insertAdjacentHTML('beforeend',`<div class="float">+${pts}${fast?' ⚡':''}</div>`);
+  }else{
+    G.hearts--;G.combo=1;G.missed.add(i);
+    if(!S.miss.includes(i))S.miss.push(i);save();
+    G.queue.shift();G.queue.splice(Math.min(3,G.queue.length),0,i);
+    mon.classList.remove('shake');void mon.offsetWidth;mon.classList.add('shake');
+  }
+  const right=q.t==='m'?q.o[0]:fmt(q.a);
+  const fb=document.getElementById('fb');
+  fb.innerHTML=`<div class="fb ${ok?'ok':'no'}"><h4>${ok?'HIT! MONSTER DOWN':'OUCH! −1 ❤️'}</h4>${ok?'':`<p>${userText!=null?`You said <b>${userText}</b>. `:''}Answer: <span class="ans">${right}</span></p>`}<p>${q.x}</p>${ok?'':'<p style="color:var(--mute);font-size:14px">This monster will come back in a few turns.</p>'}</div><div class="next"><button type="button" class="btn" data-act="next">${(G.hearts<=0)?'CONTINUE':G.queue.length?'NEXT ▶':'FINISH ▶'}</button></div>`;
+  gloss(fb);
+  // update hud
+  app.querySelector('.hud').outerHTML;app.querySelector('.hearts').innerHTML='❤️'.repeat(G.hearts)+'🖤'.repeat(5-G.hearts);
+  app.querySelectorAll('.hud .px')[0].textContent='SCORE '+fmt(G.score);app.querySelectorAll('.hud .px')[1].textContent='COMBO x'+G.combo;
+  app.querySelector('.prog i').style.width=(G.cleared/G.total*100)+'%';
+  fb.querySelector('[data-act=next]').focus();
+}
+function end(win){
+  const id=G.id;
+  S.xp+=G.score;if(!S.best[id]||G.score>S.best[id])S.best[id]=G.score;save();
+  const missed=[...G.missed];
+  app.innerHTML=`<div class="end"><div class="big">${win?'🏆':'💀'}</div><h2>${win?'ROOM CLEARED!':'YOU FELL...'}</h2>
+  <div class="score">SCORE ${fmt(G.score)} · BEST COMBO x${G.best}</div>
+  <p>${win?(missed.length?`You beat every monster, including ${missed.length} that hit you first.`:'Flawless. Not a single hit taken.'):`${G.cleared} of ${G.total} monsters defeated. The rest wait in this room.`}</p>
+  <p style="color:var(--mute)">Rank: ${rank()} · Total XP ${fmt(S.xp)}</p>
+  ${missed.length?`<div class="miss"><b>Monsters that hit you (now in the Revenge Room):</b><ol>${missed.map(i=>`<li>${Q[i].q}<div class="x">→ ${Q[i].t==='m'?Q[i].o[0]:fmt(Q[i].a)}. ${Q[i].x}</div></li>`).join('')}</ol></div>`:''}
+  <div class="row"><button type="button" class="btn" data-act="again">PLAY AGAIN</button>${S.miss.length?'<button type="button" class="btn ghost" data-act="rev">REVENGE ROOM</button>':''}<button type="button" class="btn ghost" data-act="home">MAP</button></div></div>`;
+  gloss(app);
+  G={id,ended:true};
+}
+app.addEventListener('click',e=>{
+  const r=e.target.closest('.room');if(r){start(r.dataset.r);return}
+  const o=e.target.closest('.opt');
+  if(o&&G&&!G.answered&&G.opts){const k=+o.dataset.k,ok=G.opts[k].ok;for(const b of app.querySelectorAll('.opt')){b.disabled=true;if(G.opts[+b.dataset.k].ok)b.classList.add('right')}if(!ok)o.classList.add('wrong');answer(ok);return}
+  const a=e.target.closest('[data-act]');if(!a)return;
+  const act=a.dataset.act;
+  if(act==='next')turn();
+  else if(act==='quit'){if(G&&G.score)S.xp+=G.score,save();home()}
+  else if(act==='again')start(G.id);
+  else if(act==='rev')start('REV');
+  else if(act==='home')home();
+  else if(act==='resetdone'){S.done=[];save();home()}
+});
+app.addEventListener('submit',e=>{
+  if(e.target.id!=='nf')return;e.preventDefault();if(!G||G.answered)return;
+  const raw=document.getElementById('num').value.trim();if(!raw)return;
+  const v=parseFloat(raw.replace(/[$,%\s]/g,''));const q=Q[G.queue[0]];
+  const ok=!isNaN(v)&&Math.abs(v-q.a)<=(q.tol||0.5);
+  document.getElementById('num').disabled=true;answer(ok,raw);
+});
+document.addEventListener('keydown',e=>{
+  if(!G||G.ended)return;
+  if(!G.answered&&G.opts&&/^[1-4]$/.test(e.key)){const b=app.querySelector(`.opt[data-k="${+e.key-1}"]`);if(b)b.click()}
+  else if(G.answered&&e.key==='Enter'){const b=app.querySelector('[data-act=next]');if(b){e.preventDefault();b.click()}}
+});
+home();
+}
+</script>
+</body>
+</html>
